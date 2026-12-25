@@ -9,10 +9,11 @@ import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:particles_network/particles_network.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class LoginScaffold extends StatelessWidget {
+  static const double contentWidth = 420;
+
   final Widget body;
   final AppBar? appBar;
   final Widget? bottomNavigationBar;
@@ -26,85 +27,46 @@ class LoginScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isMobileMode = !FluffyThemes.isColumnModeByWidth(
-          constraints.maxWidth,
-        );
-        if (isMobileMode) {
-          return Scaffold(
-            key: const Key('LoginScaffold'),
-            appBar: appBar,
-            body: SafeArea(child: body),
-            bottomNavigationBar: bottomNavigationBar,
-          );
-        }
-        return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                theme.colorScheme.surfaceContainerLow,
-                theme.colorScheme.surfaceContainer,
-                theme.colorScheme.surfaceContainerHighest,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              if (!MediaQuery.disableAnimationsOf(context))
-                ParticleNetwork(
-                  network: NetworkFeatures(color: theme.colorScheme.secondary),
-                  particles: ParticleFeatures(
-                    maxSpeed: 0.25,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              Column(
-                children: [
-                  const SizedBox(height: 16),
-                  Expanded(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Material(
-                          borderRadius: BorderRadius.circular(
-                            AppConfig.borderRadius,
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                          elevation:
-                              theme.appBarTheme.scrolledUnderElevation ?? 4,
-                          shadowColor: theme.appBarTheme.shadowColor,
-                          child: ConstrainedBox(
-                            constraints: isMobileMode
-                                ? const BoxConstraints()
-                                : const BoxConstraints(
-                                    maxWidth: 480,
-                                    maxHeight: 640,
-                                  ),
-                            child: Scaffold(
-                              key: const Key('LoginScaffold'),
-                              appBar: appBar,
-                              body: SafeArea(child: body),
-                              bottomNavigationBar: bottomNavigationBar,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const _PrivacyButtons(mainAxisAlignment: .center),
-                ],
-              ),
-            ],
-          ),
+        final isWide = FluffyThemes.isColumnModeByWidth(constraints.maxWidth);
+        final bottomNavigationBar = this.bottomNavigationBar;
+
+        return Scaffold(
+          key: const Key('LoginScaffold'),
+          appBar: appBar,
+          body: SafeArea(child: _Narrow(child: body)),
+          bottomNavigationBar: isWide
+              ? Column(
+                  mainAxisSize: .min,
+                  children: [
+                    if (bottomNavigationBar != null)
+                      _Narrow(heightFactor: 1, child: bottomNavigationBar),
+                    const _PrivacyButtons(mainAxisAlignment: .center),
+                  ],
+                )
+              : bottomNavigationBar,
         );
       },
     );
   }
+}
+
+/// Keeps content in a readable column on wide screens.
+class _Narrow extends StatelessWidget {
+  final Widget child;
+  final double? heightFactor;
+
+  const _Narrow({required this.child, this.heightFactor});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    heightFactor: heightFactor,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: LoginScaffold.contentWidth),
+      child: SizedBox(width: double.infinity, child: child),
+    ),
+  );
 }
 
 class _PrivacyButtons extends StatelessWidget {
@@ -114,7 +76,9 @@ class _PrivacyButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final shadowTextStyle = TextStyle(color: theme.colorScheme.secondary);
+    final shadowTextStyle = TextStyle(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return SizedBox(
       height: 64,
       child: Padding(

@@ -4,9 +4,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/intro/flows/restore_backup_flow.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/widgets/circle_mark.dart';
 import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
@@ -16,7 +18,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 class IntroPage extends StatelessWidget {
   final bool isLoading, hasPresetHomeserver;
   final String? loggingInToHomeserver, welcomeText;
-  final VoidCallback login;
+  final VoidCallback login, signUp;
 
   const IntroPage({
     required this.isLoading,
@@ -25,6 +27,7 @@ class IntroPage extends StatelessWidget {
     required this.hasPresetHomeserver,
     required this.welcomeText,
     required this.login,
+    required this.signUp,
   });
 
   @override
@@ -34,13 +37,18 @@ class IntroPage extends StatelessWidget {
       context,
     ).widget.clients.any((client) => client.isLogged());
     final loggingInToHomeserver = this.loggingInToHomeserver;
+    const buttonTextStyle = TextStyle(
+      fontFamily: 'Outfit',
+      fontSize: 18,
+      fontWeight: FontWeight.w500,
+    );
+
+    final isWide = FluffyThemes.isColumnMode(context);
 
     return LoginScaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: addMultiAccount
-            ? Text(L10n.of(context).addAccount)
-            : Text(AppSettings.applicationName.value),
+        title: addMultiAccount ? Text(L10n.of(context).addAccount) : null,
         actions: [
           PopupMenuButton(
             useRootNavigator: true,
@@ -62,28 +70,30 @@ class IntroPage extends StatelessWidget {
                   ],
                 ),
               ),
-              PopupMenuItem(
-                onTap: () => launchUrlString(AppSettings.privacyPolicy.value),
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 12,
-                  children: [
-                    const Icon(Icons.privacy_tip_outlined),
-                    Text(L10n.of(context).privacy),
-                  ],
+              if (!isWide) ...[
+                PopupMenuItem(
+                  onTap: () => launchUrlString(AppSettings.privacyPolicy.value),
+                  child: Row(
+                    mainAxisSize: .min,
+                    spacing: 12,
+                    children: [
+                      const Icon(Icons.privacy_tip_outlined),
+                      Text(L10n.of(context).privacy),
+                    ],
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                onTap: () => PlatformInfos.showDialog(context),
-                child: Row(
-                  mainAxisSize: .min,
-                  spacing: 12,
-                  children: [
-                    const Icon(Icons.info_outlined),
-                    Text(L10n.of(context).about),
-                  ],
+                PopupMenuItem(
+                  onTap: () => PlatformInfos.showDialog(context),
+                  child: Row(
+                    mainAxisSize: .min,
+                    spacing: 12,
+                    children: [
+                      const Icon(Icons.info_outlined),
+                      Text(L10n.of(context).about),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ],
@@ -106,65 +116,92 @@ class IntroPage extends StatelessWidget {
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight,
                     ),
-                    child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                       child: Column(
+                        mainAxisAlignment: isWide
+                            ? MainAxisAlignment.center
+                            : MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.all(32.0),
-                            child: Hero(
-                              tag: 'info-logo',
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(128),
-                                child: Image.asset(
-                                  './assets/logo/mini/logo_mini.png',
-                                  width: 128,
-                                  height: 128,
+                          // balances spaceBetween so the intro sits centred
+                          const SizedBox.shrink(),
+                          Column(
+                            mainAxisSize: .min,
+                            children: [
+                              Hero(
+                                tag: 'info-logo',
+                                child: CircleMark(
+                                  size: (constraints.maxHeight * 0.22).clamp(
+                                    104,
+                                    184,
+                                  ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(height: 16),
+                              Text(
+                                AppSettings.applicationName.value,
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w300,
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              Text(
+                                L10n.of(context).circleHeadline,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 44,
+                                  height: 1.12,
+                                  fontWeight: FontWeight.w300,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 300,
+                                ),
+                                child: Text(
+                                  welcomeText ??
+                                      L10n.of(context).circleSubtitle,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    height: 1.5,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            L10n.of(context).appSubtitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 20),
-                          ),
-                          const SizedBox(height: 8),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Text(
-                              welcomeText ?? L10n.of(context).appDescription,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          const Spacer(),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
+                          if (isWide) const SizedBox(height: 40),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 360),
                             child: Column(
                               mainAxisSize: .min,
                               crossAxisAlignment: .stretch,
                               children: [
-                                if (!hasPresetHomeserver)
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor:
-                                          theme.colorScheme.secondary,
-                                      foregroundColor:
-                                          theme.colorScheme.onSecondary,
-                                    ),
-                                    onPressed: () => context.go(
-                                      '${GoRouterState.of(context).uri.path}/sign_up',
-                                    ),
-                                    child: Text(
-                                      L10n.of(context).createNewAccount,
+                                FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(56),
+                                    textStyle: buttonTextStyle,
+                                  ),
+                                  onPressed: signUp,
+                                  child: Text(L10n.of(context).getStarted),
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(56),
+                                    textStyle: buttonTextStyle,
+                                    shape: const StadiumBorder(),
+                                    side: BorderSide(
+                                      color: theme.colorScheme.outlineVariant,
+                                      width: 1.5,
                                     ),
                                   ),
-                                SizedBox(height: 16),
-                                ElevatedButton(
                                   onPressed: login,
                                   child: Text(L10n.of(context).signIn),
                                 ),
-
                                 if (!hasPresetHomeserver)
                                   TextButton(
                                     onPressed: () async {
@@ -184,7 +221,6 @@ class IntroPage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 36),
                         ],
                       ),
                     ),
