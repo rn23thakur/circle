@@ -1,0 +1,22 @@
+name: circle
+
+services:
+  synapse:
+    image: matrixdotorg/synapse:v1.167.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8008:8008"
+    volumes:
+      - ./synapse-data:/data
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:5180:5180"
+    volumes:
+      - ./web:/app
+      # Linux dependencies stay in Docker, apart from any installed on your machine
+      - web_node_modules:/app/node_modules
+
+volumes:
+  web_node_modules:

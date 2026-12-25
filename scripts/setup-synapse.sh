@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Generates the Synapse config (first run only) and applies Circle's settings.
+# Safe to re-run, e.g. after changing .env.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+config=synapse-data/homeserver.yaml
+begin="# >>> circle settings >>>"
+end="# <<< circle settings <<<"
+
+if [ ! -f "$config" ]; then
+  docker compose run --rm -e SYNAPSE_SERVER_NAME=circle.local -e SYNAPSE_REPORT_STATS=no synapse generate
+fi
+
+read_env() {
+  [ -f .env ] || return 0
+  sed -n "s/^$1=//p" .env | tail -n 1 | tr -d "\r\"'"
+}
+issuer=$(read_env OIDC_ISSUER)
+client_id=$(read_env OIDC_CLIENT_ID)
+client_secret=$(read_env OIDC_CLIENT_SECRET)
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
+# the generated file has no final newline
+[ -z "$(tail -c 1 "$tmp")" ] || echo >> "$tmp"
+{
+  echo "$begin"
+  echo "public_baseurl: 'http://localhost:8008/'"
+  if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
+    cat <<YAML
+oidc_providers:
+  - idp_id: auth0
+    idp_name: Auth0
+    issuer: '$issuer'
+    client_id: '$client_id'
+    client_secret: '$client_secret'
+    scopes: ['openid', 'profile', 'email']
+    user_mapping_provider:
+      config:
+        display_name_template: '{{ user.name }}'
+sso:
+  client_whitelist:
+    - 'http://localhost:5180/'
+YAML
+  fi
+  echo "$end"
+} >> "$tmp"
+cat "$tmp" > "$config"
+
+if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
+  echo "Config ready, with Auth0 sign-in."
+else
+  echo "Config ready. Auth0 sign-in is off until .env has all three OIDC values."
+fi
