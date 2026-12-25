@@ -42,7 +42,6 @@ oidc_providers:
         display_name_template: '{{ user.name }}'
 sso:
   client_whitelist:
-    - 'http://localhost:5180/'
     - 'http://localhost:5181/'
 YAML
   fi
