@@ -43,6 +43,7 @@ oidc_providers:
 sso:
   client_whitelist:
     - 'http://localhost:5180/'
+    - 'http://localhost:5181/'
 YAML
   fi
   echo "$end"
