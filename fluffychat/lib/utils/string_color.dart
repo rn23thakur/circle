@@ -11,7 +11,7 @@ extension StringColor on String {
   ColorScheme get colorScheme =>
       _colorSchemeCache[this] ??= ColorScheme.fromSeed(
         seedColor: _getColorLight(0.3),
-        dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
+        dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
       );
 
   Color _getColorLight(double light) {

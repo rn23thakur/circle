@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/app_config.dart';
-import 'package:fluffychat/config/setting_keys.dart';
+import 'package:fluffychat/config/circle_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,16 +40,8 @@ abstract class FluffyThemes {
   static const Duration animationDuration = Duration(milliseconds: 250);
   static const Curve animationCurve = Curves.easeInOut;
 
-  static ThemeData buildTheme(
-    BuildContext context,
-    Brightness brightness, [
-    Color? seed,
-  ]) {
-    final colorScheme = ColorScheme.fromSeed(
-      brightness: brightness,
-      seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
-      dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
-    );
+  static ThemeData buildTheme(BuildContext context, Brightness brightness) {
+    final colorScheme = CircleColors.scheme(brightness);
     final isColumnMode = FluffyThemes.isColumnMode(context);
     final dividerColor = brightness == Brightness.dark
         ? colorScheme.surfaceContainerHighest
@@ -57,6 +49,7 @@ abstract class FluffyThemes {
     return ThemeData(
       visualDensity: VisualDensity.standard,
       useMaterial3: true,
+      fontFamily: 'Outfit',
       brightness: brightness,
       colorScheme: colorScheme,
       dividerColor: dividerColor,
@@ -152,9 +145,7 @@ extension BubbleColorTheme on ThemeData {
       ? colorScheme.onPrimary
       : colorScheme.onPrimaryContainer;
 
-  Color get secondaryBubbleColor => HSLColor.fromColor(
-    brightness == Brightness.light
-        ? colorScheme.tertiary
-        : colorScheme.tertiaryContainer,
-  ).withSaturation(0.5).toColor();
+  Color get secondaryBubbleColor => brightness == Brightness.light
+      ? colorScheme.tertiary
+      : colorScheme.tertiaryContainer;
 }

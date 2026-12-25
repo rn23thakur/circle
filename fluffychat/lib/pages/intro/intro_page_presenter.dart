@@ -98,10 +98,11 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
     }
   }
 
-  void _login() {
+  void _connect({required bool signUp}) {
     final presetHomeserver = AppSettings.presetHomeserver.value;
     if (presetHomeserver.isEmpty) {
-      context.go('${GoRouterState.of(context).uri.path}/sign_in');
+      final route = signUp ? 'sign_up' : 'sign_in';
+      context.go('${GoRouterState.of(context).uri.path}/$route');
       return;
     }
 
@@ -109,7 +110,7 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
       PublicHomeserverData(name: presetHomeserver),
       context,
       (snapshot) {},
-      false,
+      signUp,
     );
   }
 
@@ -122,7 +123,8 @@ class _IntroPagePresenterState extends State<IntroPagePresenter> {
       welcomeText: AppSettings.welcomeText.value.isEmpty
           ? null
           : AppSettings.welcomeText.value,
-      login: _login,
+      login: () => _connect(signUp: false),
+      signUp: () => _connect(signUp: true),
     );
   }
 }
