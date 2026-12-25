@@ -306,7 +306,7 @@ class ChatInputRow extends StatelessWidget {
                           counter: const SizedBox.shrink(),
                           hintText: controller.room.encrypted
                               ? L10n.of(context).encryptedMessage
-                              : L10n.of(context).unencryptedMessage,
+                              : L10n.of(context).writeAMessage,
                           hintMaxLines: 1,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,

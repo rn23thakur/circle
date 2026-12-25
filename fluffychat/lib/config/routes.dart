@@ -109,7 +109,10 @@ abstract class AppRoutes {
     ),
     GoRoute(
       path: '/backup',
-      redirect: loggedOutRedirect,
+      // Circle runs without end-to-end encryption, so there is nothing to back
+      // up: every login flow that lands here goes straight to the chats.
+      redirect: (context, state) async =>
+          await loggedOutRedirect(context, state) ?? '/rooms',
       pageBuilder: (context, state) => defaultPageBuilder(
         context,
         state,

@@ -75,6 +75,7 @@ class NewGroupController extends State<NewGroup> {
           ? sdk.Visibility.public
           : sdk.Visibility.private,
       preset: createRoomPreset,
+      enableEncryption: false,
       invite: selectedUsers.isEmpty
           ? null
           : selectedUsers.map((profile) => profile.userId).toList(),

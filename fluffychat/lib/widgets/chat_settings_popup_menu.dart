@@ -110,7 +110,8 @@ class ChatSettingsPopupMenuState extends State<ChatSettingsPopupMenu> {
                   ],
                 ),
               ),
-            if (widget.room.membership case .join || .leave)
+            // Only rooms that were already encrypted still need this entry.
+            if (widget.room.encrypted)
               PopupMenuItem<ChatPopupMenuActions>(
                 value: ChatPopupMenuActions.encryption,
                 child: Row(

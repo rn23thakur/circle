@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
-    "theme_color": "#E8684A",
+    "theme_color": "#000000",
     "description": "Call your family more",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,

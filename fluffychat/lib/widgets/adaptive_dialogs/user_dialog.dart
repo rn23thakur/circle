@@ -250,8 +250,10 @@ class UserDialog extends StatelessWidget {
                         final router = GoRouter.of(context);
                         final roomIdResult = await showFutureLoadingDialog(
                           context: context,
-                          future: () =>
-                              client.startDirectChat(UserId(profile.userId)),
+                          future: () => client.startDirectChat(
+                            UserId(profile.userId),
+                            enableEncryption: false,
+                          ),
                         );
                         final roomId = roomIdResult.result;
                         if (roomId == null) return;

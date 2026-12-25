@@ -36,8 +36,9 @@ Future<void> ssoLoginFlow(
           )
           .toList();
 
-  final provider = ssoProviders == null
-      ? null
+  // With a single provider there is nothing to choose.
+  final provider = ssoProviders == null || ssoProviders.length <= 1
+      ? ssoProviders?.firstOrNull
       : await showModalActionPopup(
           context: context,
           title: L10n.of(context).logInTo(client.homeserver!.host),

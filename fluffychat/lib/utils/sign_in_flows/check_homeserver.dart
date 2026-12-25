@@ -41,7 +41,12 @@ Future<void> connectToHomeserverFlow(
     final regLink = homeserverData.regLink;
     final supportsSso = loginFlows.any((flow) => flow.type == 'm.login.sso');
 
-    if ((kIsWeb || PlatformInfos.isLinux) &&
+    // No consent prompt for our own server, only for one somebody else chose.
+    final isPresetHomeserver =
+        homeserverInput == AppSettings.presetHomeserver.value;
+
+    if (!isPresetHomeserver &&
+        (kIsWeb || PlatformInfos.isLinux) &&
         (supportsSso || authMetadata != null || (signUp && regLink != null))) {
       if (!context.mounted) return;
       final consent = await showOkCancelAlertDialog(

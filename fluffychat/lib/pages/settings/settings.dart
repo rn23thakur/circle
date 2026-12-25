@@ -15,7 +15,6 @@ import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:matrix/encryption.dart';
 import 'package:matrix/matrix.dart';
 
 import '../../widgets/matrix.dart';
@@ -72,8 +71,6 @@ class SettingsController extends State<Settings> {
       useRootNavigator: false,
       context: context,
       title: l10n.areYouSureYouWantToLogout,
-      message: l10n.noBackupWarning,
-      isDestructive: cryptoIdentityConnected == false,
       okLabel: l10n.logout,
       cancelLabel: l10n.cancel,
     );
@@ -122,51 +119,6 @@ class SettingsController extends State<Settings> {
     if (success.error == null) {
       updateProfile();
     }
-  }
-
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) => checkBootstrap());
-
-    super.initState();
-  }
-
-  Future<void> checkBootstrap() async {
-    final client = Matrix.of(context).client;
-    if (!client.encryptionEnabled) return;
-    if (!client.isLogged()) return;
-    await client.accountDataLoading;
-    await client.userDeviceKeysLoading;
-    if (client.prevBatch == null) {
-      await client.onSync.stream.first;
-    }
-
-    final state = await client.getCryptoIdentityState();
-    if (!mounted) return;
-    setState(() {
-      cryptoIdentityConnected = state.initialized && state.connected;
-    });
-  }
-
-  bool? cryptoIdentityConnected;
-
-  Future<void> firstRunBootstrapAction([_]) async {
-    if (cryptoIdentityConnected == true) {
-      final action = await showOkCancelAlertDialog(
-        context: context,
-        title: L10n.of(context).chatBackup,
-        message: L10n.of(context).onlineKeyBackupEnabled,
-        okLabel: L10n.of(context).resetRecoveryKey,
-        cancelLabel: L10n.of(context).close,
-        isDestructive: true,
-      );
-      if (action != OkCancelResult.ok) return;
-      if (!mounted) return;
-      await context.push('/backup?reset=true');
-      return;
-    }
-    await context.push('/backup');
-    checkBootstrap();
   }
 
   @override
