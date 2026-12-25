@@ -87,7 +87,10 @@ class _PrivacyButtons extends StatelessWidget {
           mainAxisAlignment: mainAxisAlignment,
           children: [
             TextButton(
-              onPressed: () => launchUrlString(AppSettings.website.value),
+              onPressed: () => launchUrlString(
+                AppSettings.website.value,
+                webOnlyWindowName: '_self',
+              ),
               child: Text(L10n.of(context).website, style: shadowTextStyle),
             ),
             TextButton(

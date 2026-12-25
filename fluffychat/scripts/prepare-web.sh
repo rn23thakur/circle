@@ -10,7 +10,7 @@ SED=$(command -v gsed || command -v sed)
 # Download prebuilt Vodozemac for web (must match the resolved vodozemac bindings)
 version=$(yq ".packages.vodozemac.version" < pubspec.lock)
 version=$(printf "%s" "$version" | tr -d '"')
-curl -fsSLO "https://github.com/famedly/dart-vodozemac/releases/download/v${version}/vodozemac-web.zip"
+curl -fsSLO --retry 5 --retry-all-errors "https://github.com/famedly/dart-vodozemac/releases/download/v${version}/vodozemac-web.zip"
 mkdir -p "./assets/vodozemac/$version/"
 unzip -o -q vodozemac-web.zip 'vodozemac_bindings_dart*' -d "./assets/vodozemac/$version/"
 rm vodozemac-web.zip
@@ -23,14 +23,14 @@ dart compile js ./web/native_executor.dart -o ./web/native_executor.js -m
 # Download native_imaging for web:
 version=$(yq ".dependencies.native_imaging" < pubspec.yaml)
 version=$(printf "%s" "$version" | tr -d '"^')
-curl -L "https://github.com/famedly/dart_native_imaging/releases/download/v${version}/native_imaging.zip" > native_imaging.zip
+curl -fsSL --retry 5 --retry-all-errors -o native_imaging.zip "https://github.com/famedly/dart_native_imaging/releases/download/v${version}/native_imaging.zip"
 unzip native_imaging.zip
 mv js/* web/
 rmdir js
 rm native_imaging.zip
 
 # Enable e2ee for LiveKit:
-git clone https://github.com/livekit/client-sdk-flutter.git
+for i in 1 2 3 4 5; do git clone --depth 1 https://github.com/livekit/client-sdk-flutter.git && break; sleep 5; done
 cd client-sdk-flutter
 flutter pub get
 

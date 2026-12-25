@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026-Present Circle contributors
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circle: family and friends, one tap away</title>
+  <meta name="description" content="Talk a little more and feel a lot closer, all in one private app for family and friends.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/outfit-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="landing.css">
+  <script type="module" src="landing.js"></script>
+</head>
+<body>
+  <header class="dark">
+    <div class="wrap bar">
+      <a class="logo" href="./"><img src="lockup-horizontal-white.svg" alt="Circle" width="151" height="32"></a>
+      <a class="sign-in" href="../">Sign in</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="dark">
+      <div class="wrap hero">
+        <div class="hero-text">
+          <h1>Family and friends, one&nbsp;tap&nbsp;away.</h1>
+          <p>Talk a little more and feel a lot closer, all in one private app.</p>
+        </div>
+        <div class="hero-art">
+          <canvas id="hero" width="960" height="960" role="img" aria-label="Family and friends start far apart. Circle reaches out to each one and brings them together around it."></canvas>
+          <button type="button" class="quiet" id="replay">Play again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="fog">
+      <div class="wrap features">
+        <h2>More to do with family and friends.</h2>
+        <div class="stage">
+          <div class="stage-art"><canvas id="film" width="960" height="960" role="img" aria-label="Play: Challenges, Leaderboard, Health"></canvas></div>
+          <div class="stage-text" id="film-text">
+            <h3 id="film-name">Play</h3>
+            <p class="lead" id="film-line">Take on a weekly challenge, walk more together, and see how your group ranks.</p>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="picks" id="film-picks"></div>
+          <button type="button" class="outline" id="film-pause">Pause</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap ai">
+        <div class="ai-text">
+          <h2>AI that helps you stay in touch.</h2>
+          <p class="lead">It reminds you who to call, finds old photos, and suggests things to do together.</p>
+          <p class="note">Each group can turn it on or off.</p>
+        </div>
+        <div class="ai-demo">
+          <div class="talk">
+            <div class="bubble mine" id="ask-question">Who should I call today?</div>
+            <div class="reply">
+              <svg id="ask-ring" width="48" height="48" viewBox="0 0 100 100" role="img" aria-label="Circle AI"><circle cx="50" cy="50" r="50"/><circle class="hole" cx="50" cy="50" r="38" fill="#fff"/></svg>
+              <div class="bubble theirs" id="ask-answer" aria-live="polite">Call Nani. You haven’t talked to her this week.</div>
+            </div>
+          </div>
+          <div>
+            <p class="note" id="ask-label">Try asking</p>
+            <div class="asks" id="asks" role="group" aria-labelledby="ask-label"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark closing">
+      <svg class="big-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#1a1a1a" stroke-width="12"/></svg>
+      <div class="wrap">
+        <h2><span lang="hi">परिवार और दोस्त, बस एक टैप दूर।</span><span lang="ta">குடும்பமும் நண்பர்களும், ஒரே தட்டில்.</span></h2>
+        <a class="sign-in" href="../">Sign in</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap bar">
+      <img src="lockup-horizontal-black.svg" alt="Circle" width="123" height="26">
+      <a href="https://github.com/rn23thakur/circle">Source code</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -20,9 +20,9 @@ RUN git clone --depth 1 --branch "$(yq '.flutter' .fvmrc)" \
 ENV PATH="/opt/flutter/bin:${PATH}"
 RUN flutter precache --web
 
-RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
+RUN curl -sSfL --retry 5 --retry-all-errors https://sh.rustup.rs -o /tmp/rustup.sh && bash /tmp/rustup.sh -y
 ENV PATH="/root/.cargo/bin:${PATH}"
-RUN rustup component add rust-src --toolchain nightly
+RUN rustup toolchain install nightly --profile minimal --component rust-src --no-self-update
 
 COPY . /app
 RUN ./scripts/prepare-web.sh

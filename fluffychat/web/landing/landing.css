@@ -1,0 +1,84 @@
+/*
+ * SPDX-FileCopyrightText: 2026-Present Circle contributors
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/* Colours, type and radii follow design/tokens.json. */
+@font-face { font-family: Outfit; font-weight: 300; font-display: swap; src: url(fonts/outfit-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: Outfit; font-weight: 400; font-display: swap; src: url(fonts/outfit-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Outfit; font-weight: 500; font-display: swap; src: url(fonts/outfit-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Noto Sans Devanagari"; font-weight: 300; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; src: url(fonts/noto-sans-devanagari-devanagari-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Noto Sans Tamil"; font-weight: 300; font-display: swap; unicode-range: U+0B80-0BFF, U+200C-200D, U+25CC; src: url(fonts/noto-sans-tamil-tamil-300-normal.woff2) format("woff2"); }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #000; font: 400 18px/1.5 Outfit, "Noto Sans Devanagari", "Noto Sans Tamil", sans-serif; }
+h1, h2, h3, p { margin: 0; text-wrap: balance; }
+h1, h2, h3 { font-weight: 300; }
+h1 { font-size: clamp(52px, 7vw, 96px); line-height: 1.02; letter-spacing: -0.02em; }
+h2 { font-size: clamp(42px, 5.8vw, 80px); line-height: 1.08; letter-spacing: -0.02em; }
+h3 { font-size: clamp(60px, 7.4vw, 104px); line-height: 1; letter-spacing: -0.025em; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 6px; }
+canvas { display: block; width: 100%; aspect-ratio: 1; }
+button { font: inherit; cursor: pointer; min-height: 56px; border-radius: 28px; }
+a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+.wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 80px); }
+.dark { background: #000; color: #fff; }
+.fog { background: #f2f2f2; }
+.lead { font-size: clamp(24px, 2.3vw, 32px); line-height: 1.4; color: #3d3d3d; }
+.note { font-size: 20px; color: #3d3d3d; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding-block: 24px; }
+.bar a { display: flex; align-items: center; min-height: 56px; }
+.bar img { display: block; }
+.sign-in, .bar .sign-in { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 32px; border-radius: 28px; background: #fff; color: #000; font-weight: 500; }
+.sign-in:focus-visible { outline-color: #fff; }
+
+.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-block: 24px 96px; }
+.hero-text { flex: 1 1 320px; min-width: 0; display: grid; gap: 32px; }
+.hero-text p { max-width: 500px; font-size: clamp(22px, 2vw, 28px); line-height: 1.4; color: #d9d9d9; }
+.hero-art { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hero-art canvas { max-width: 660px; }
+.quiet { padding: 0 24px; border: 0; background: none; color: #d9d9d9; }
+
+.features { display: grid; gap: 48px; padding-block: 128px; }
+.features h2 { max-width: 960px; }
+.stage { display: flex; flex-wrap: wrap; align-items: center; gap: 24px clamp(32px, 5vw, 72px); }
+.stage-art { flex: 1.25 1 320px; min-width: 0; display: flex; justify-content: center; }
+.stage-art canvas { max-width: 680px; }
+.stage-text { flex: 1 1 320px; min-width: 0; min-height: 340px; display: flex; flex-direction: column; justify-content: center; gap: 24px; transition: opacity 0.3s linear; }
+.stage-text.fading { opacity: 0; }
+.stage-text p { max-width: 500px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 36px; }
+.picks { display: flex; flex-wrap: wrap; gap: 4px 36px; }
+.picks button { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: #6b6b6b; font-size: 22px; }
+.picks button::before { content: ""; width: 18px; height: 18px; border: 3px solid currentColor; border-radius: 50%; }
+.picks button[aria-pressed="true"] { color: #000; }
+.picks button[aria-pressed="true"]::before { background: currentColor; }
+.outline { padding: 0 28px; border: 2px solid #000; background: #fff; color: #000; font-weight: 500; }
+
+.ai { display: flex; flex-wrap: wrap; align-items: center; gap: 56px clamp(32px, 5vw, 72px); padding-block: 128px; }
+.ai-text { flex: 1 1 320px; min-width: 0; display: grid; gap: 28px; }
+.ai-demo { flex: 1.25 1 320px; min-width: 0; display: grid; gap: 40px; }
+.talk { min-height: 330px; display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; font-size: clamp(22px, 2vw, 28px); line-height: 1.35; }
+.bubble { padding: 20px 28px; border-radius: 32px; }
+.mine { align-self: flex-end; max-width: 85%; background: #000; color: #fff; }
+.theirs { flex: 1; min-width: 0; max-width: 80%; min-height: 154px; display: flex; align-items: center; background: #f2f2f2; }
+.reply { display: flex; align-items: flex-end; gap: 16px; }
+.reply svg { flex: none; }
+.hole { transform-origin: 50px 50px; transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1); }
+.thinking .hole { transform: scale(0); }
+.thinking .theirs { color: #6b6b6b; }
+.asks { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.asks button { padding: 8px 26px; border: 2px solid #000; background: #fff; color: #000; font-size: 20px; }
+.asks button[aria-pressed="true"] { background: #000; color: #fff; }
+.asks button:focus-visible, .outline:focus-visible { outline-color: #000; }
+
+.closing { position: relative; overflow: hidden; }
+.closing .wrap { position: relative; display: grid; justify-items: start; gap: 40px; padding-block: 160px; }
+.closing h2 { display: grid; gap: 12px; font-size: clamp(30px, 4.4vw, 60px); line-height: 1.4; letter-spacing: 0; }
+.big-ring { position: absolute; width: min(900px, 130vw); aspect-ratio: 1; right: calc(min(900px, 130vw) / -3); top: -130px; }
+
+@media (prefers-reduced-motion: reduce) { .stage-text, .hole { transition: none; } }

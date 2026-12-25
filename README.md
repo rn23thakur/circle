@@ -42,6 +42,7 @@ There is no hot reload. Hard-refresh afterwards (Cmd+Shift+R, or Ctrl+Shift+R). 
 | What | Where |
 |---|---|
 | App name, homeserver, theme color, welcome text | `fluffychat/web/config.json` |
+| Landing page at `/landing/`, opened by the Website button | `fluffychat/web/landing/` |
 | Subtitle and other UI strings | `fluffychat/lib/l10n/intl_en.arb` |
 | Logo and icons | `fluffychat/assets/logo/`, `fluffychat/web/icons/`, `fluffychat/web/favicon.png` |
 | Page title and PWA manifest | `fluffychat/web/index.html`, `fluffychat/web/manifest.json` |
