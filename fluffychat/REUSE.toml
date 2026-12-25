@@ -47,6 +47,23 @@ path = [
 SPDX-FileCopyrightText = "Matrix Foundation"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Circle landing page
+[[annotations]]
+path = [
+    "web/landing/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026-Present Circle contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = [
+    "web/landing/fonts/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "The Outfit and Noto Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
 # App Logo
 [[annotations]]
 path = [

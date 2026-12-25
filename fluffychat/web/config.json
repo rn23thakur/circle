@@ -3,6 +3,7 @@
   "defaultHomeserver": "http://localhost:8008",
   "presetHomeserver": "http://localhost:8008",
   "welcomeText": "Your family, one tap away. Call, message and share moments with the people you love.",
+  "website": "/landing/",
   "privacyUrl": "https://github.com/krille-chan/fluffychat/blob/main/PRIVACY.md",
   "audioRecordingNumChannels": 1,
   "audioRecordingAutoGain": true,
