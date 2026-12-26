@@ -7,10 +7,20 @@
 
 SED=$(command -v gsed || command -v sed)
 
+# Uses the copy in web-deps/ if there is one, and downloads the file otherwise
+fetch() {
+  if [ -f "web-deps/$1" ]; then
+    cp "web-deps/$1" "$2"
+  else
+    # Give up on connections that hang, so that they are retried
+    curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --speed-limit 1000 --speed-time 30 -o "$2" "$3"
+  fi
+}
+
 # Download prebuilt Vodozemac for web (must match the resolved vodozemac bindings)
 version=$(yq ".packages.vodozemac.version" < pubspec.lock)
 version=$(printf "%s" "$version" | tr -d '"')
-curl -fsSLO --retry 5 --retry-all-errors "https://github.com/famedly/dart-vodozemac/releases/download/v${version}/vodozemac-web.zip"
+fetch "vodozemac-web-${version}.zip" vodozemac-web.zip "https://github.com/famedly/dart-vodozemac/releases/download/v${version}/vodozemac-web.zip"
 mkdir -p "./assets/vodozemac/$version/"
 unzip -o -q vodozemac-web.zip 'vodozemac_bindings_dart*' -d "./assets/vodozemac/$version/"
 rm vodozemac-web.zip
@@ -23,14 +33,18 @@ dart compile js ./web/native_executor.dart -o ./web/native_executor.js -m
 # Download native_imaging for web:
 version=$(yq ".dependencies.native_imaging" < pubspec.yaml)
 version=$(printf "%s" "$version" | tr -d '"^')
-curl -fsSL --retry 5 --retry-all-errors -o native_imaging.zip "https://github.com/famedly/dart_native_imaging/releases/download/v${version}/native_imaging.zip"
+fetch "native_imaging-${version}.zip" native_imaging.zip "https://github.com/famedly/dart_native_imaging/releases/download/v${version}/native_imaging.zip"
 unzip native_imaging.zip
 mv js/* web/
 rmdir js
 rm native_imaging.zip
 
 # Enable e2ee for LiveKit:
-for i in 1 2 3 4 5; do git clone --depth 1 https://github.com/livekit/client-sdk-flutter.git && break; sleep 5; done
+if [ -f web-deps/livekit-client-sdk-flutter.tar.gz ]; then
+  tar -xzf web-deps/livekit-client-sdk-flutter.tar.gz
+else
+  for i in 1 2 3 4 5; do git clone --depth 1 https://github.com/livekit/client-sdk-flutter.git && break; sleep 5; done
+fi
 cd client-sdk-flutter
 flutter pub get
 

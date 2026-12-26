@@ -25,7 +25,7 @@ ENV PATH="/root/.cargo/bin:${PATH}"
 RUN rustup toolchain install nightly --profile minimal --component rust-src --no-self-update
 
 COPY . /app
-RUN ./scripts/prepare-web.sh
+RUN sh -ve scripts/prepare-web.sh
 COPY config.* /app/
 RUN flutter pub get
 RUN flutter build web --dart-define=FLUTTER_WEB_CANVASKIT_URL=canvaskit/ --release --source-maps
