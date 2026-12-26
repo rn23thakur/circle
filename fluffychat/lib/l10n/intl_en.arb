@@ -2915,5 +2915,22 @@
         }
     },
     "removeWishQuestion": "Remove this wish?",
-    "wishlistNotInEncryptedGroups": "Group wishlists are not available in encrypted groups. Create a new group to use one."
+    "wishlistNotInEncryptedGroups": "Group wishlists are not available in encrypted groups. Create a new group to use one.",
+  "relationshipTree": "Relationship tree",
+  "setRelationship": "Set relationship",
+  "relationship": "relationship",
+  "relationshipYou": "You",
+  "relationshipYouObject": "you",
+  "relationshipIs": "is",
+  "relationshipAre": "are",
+  "relationshipOf": "of",
+  "swapPeople": "Swap",
+  "noRelationshipsYet": "No relationships yet",
+  "onlyAdminsCanAdd": "Only admins can add.",
+  "letEveryone": "Let everyone",
+  "editRelationships": "Edit relationships",
+  "addRelationshipTypes": "Add relationship types",
+  "later": "Later",
+  "addNamedRelationship": "Add \"{name}\"",
+  "@addNamedRelationship": {"placeholders": {"name": {"type": "String"}}}
 }

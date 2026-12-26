@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/relationships/room_relationships.dart';
 import 'package:fluffychat/widgets/permission_slider_dialog.dart';
+import 'package:fluffychat/widgets/relationship_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -71,6 +73,18 @@ Future<void> showMemberActionsPopupMenu({
               const Icon(Icons.alternate_email_outlined),
               const SizedBox(width: 18),
               Text(L10n.of(context).mention),
+            ],
+          ),
+        ),
+      if (!isMe &&
+          user.room.canEditRelationship(user.room.client.userID!, user.id))
+        PopupMenuItem(
+          value: _MemberActions.setRelationship,
+          child: Row(
+            children: [
+              const Icon(Icons.account_tree_outlined),
+              const SizedBox(width: 18),
+              Text(l10n.setRelationship),
             ],
           ),
         ),
@@ -221,6 +235,11 @@ Future<void> showMemberActionsPopupMenu({
     case _MemberActions.mention:
       onMention?.call();
       return;
+    case _MemberActions.setRelationship:
+      await askRelationships(context, user.room, [
+        user.id,
+      ], skipLabel: l10n.cancel);
+      return;
     case _MemberActions.setPowerLevel:
       final power = await showPermissionChooser(
         context,
@@ -364,6 +383,7 @@ Future<void> showMemberActionsPopupMenu({
 enum _MemberActions {
   info,
   mention,
+  setRelationship,
   setPowerLevel,
   makeAdmin,
   makeModerator,

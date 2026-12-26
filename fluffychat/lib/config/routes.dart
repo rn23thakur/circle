@@ -27,6 +27,7 @@ import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart'
 import 'package:fluffychat/pages/login/login.dart';
 import 'package:fluffychat/pages/new_group/new_group.dart';
 import 'package:fluffychat/pages/new_private_chat/new_private_chat.dart';
+import 'package:fluffychat/pages/relationship_tree/relationship_tree_page.dart';
 import 'package:fluffychat/pages/settings/settings.dart';
 import 'package:fluffychat/pages/settings_3pid/settings_3pid.dart';
 import 'package:fluffychat/pages/settings_chat/settings_chat.dart';
@@ -528,6 +529,17 @@ abstract class AppRoutes {
                         context,
                         state,
                         ChatMembersPage(
+                          roomId: state.pathParameters['roomid']!,
+                        ),
+                      ),
+                      redirect: loggedOutRedirect,
+                    ),
+                    GoRoute(
+                      path: 'relationships',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        RelationshipTreePage(
                           roomId: state.pathParameters['roomid']!,
                         ),
                       ),

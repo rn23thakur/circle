@@ -10,6 +10,7 @@ import 'package:fluffychat/pages/chat_details/participant_list_item.dart';
 import 'package:fluffychat/pages/settings/settings.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
+import 'package:fluffychat/utils/relationships/room_relationships.dart';
 import 'package:fluffychat/utils/verified_room_extension.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/chat_settings_popup_menu.dart';
@@ -409,6 +410,20 @@ class ChatDetailsView extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (room.supportsRelationships)
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            theme.colorScheme.surfaceContainer,
+                        foregroundColor: iconColor,
+                        child: const Icon(Icons.account_tree_outlined),
+                      ),
+                      title: Text(L10n.of(context).relationshipTree),
+                      trailing: const Icon(Icons.chevron_right_outlined),
+                      onTap: () => context.push(
+                        '/rooms/${room.id}/details/relationships',
+                      ),
+                    ),
                 ],
               ),
               members: Column(
