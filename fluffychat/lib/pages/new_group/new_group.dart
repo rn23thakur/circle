@@ -12,7 +12,9 @@ import 'package:fluffychat/pages/new_group/new_group_view.dart';
 import 'package:fluffychat/utils/file_selector.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call_member.dart';
+import 'package:fluffychat/utils/relationships/room_relationships.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:fluffychat/widgets/relationship_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' as sdk;
@@ -84,7 +86,11 @@ class NewGroupController extends State<NewGroup> {
           createRoomPreset == sdk.CreateRoomPreset.publicChat
           ? null
           : {
-              'events': {MatrixRtcCallMember.eventType: 0},
+              'events': {
+                MatrixRtcCallMember.eventType: 0,
+                relationshipEventType: 0,
+                relationshipTypeEventType: 0,
+              },
             },
       initialState: [
         if (avatar != null)
@@ -96,6 +102,20 @@ class NewGroupController extends State<NewGroup> {
     );
     await _addToSpace(roomId);
     if (!mounted) return;
+    if (selectedUsers.isNotEmpty) {
+      if (client.getRoomById(RoomId(roomId)) == null) {
+        await client.waitForRoomInSync(RoomId(roomId), join: true);
+      }
+      final room = client.getRoomById(RoomId(roomId));
+      if (room != null && mounted) {
+        await askRelationships(
+          context,
+          room,
+          selectedUsers.map<String>((profile) => profile.userId).toList(),
+        );
+      }
+      if (!mounted) return;
+    }
 
     if (widget.spaceId != null) {
       context.go('/rooms?spaceId=${widget.spaceId}');

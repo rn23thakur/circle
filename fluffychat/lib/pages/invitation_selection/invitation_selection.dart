@@ -9,6 +9,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection_view.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:fluffychat/widgets/relationship_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -72,6 +73,7 @@ class InvitationSelectionController extends State<InvitationSelection> {
       scaffoldMessenger.showSnackBar(
         SnackBar(content: Text(l10n.contactHasBeenInvitedToTheGroup)),
       );
+      await askRelationships(context, room, [id]);
     }
   }
 

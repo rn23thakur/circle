@@ -2867,5 +2867,22 @@
     },
     "newGroup": "New group",
     "spoiler": "Spoiler",
-    "groupNameHint": "Cupcake fan club"
+    "groupNameHint": "Cupcake fan club",
+  "relationshipTree": "Relationship tree",
+  "setRelationship": "Set relationship",
+  "relationship": "relationship",
+  "relationshipYou": "You",
+  "relationshipYouObject": "you",
+  "relationshipIs": "is",
+  "relationshipAre": "are",
+  "relationshipOf": "of",
+  "swapPeople": "Swap",
+  "noRelationshipsYet": "No relationships yet",
+  "onlyAdminsCanAdd": "Only admins can add.",
+  "letEveryone": "Let everyone",
+  "editRelationships": "Edit relationships",
+  "addRelationshipTypes": "Add relationship types",
+  "later": "Later",
+  "addNamedRelationship": "Add \"{name}\"",
+  "@addNamedRelationship": {"placeholders": {"name": {"type": "String"}}}
 }

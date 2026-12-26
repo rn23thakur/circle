@@ -35,6 +35,7 @@ import 'package:fluffychat/widgets/adaptive_dialogs/show_text_input_dialog.dart'
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/mxc_image.dart';
+import 'package:fluffychat/widgets/relationship_dialog.dart';
 import 'package:fluffychat/widgets/share_scaffold_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -239,6 +240,10 @@ class ChatController extends State<ChatPageWithRoom>
   }
 
   Future<void> joinChat() async {
+    // Read before joining: afterwards we are the sender of our membership.
+    final inviter = room
+        .getState(EventTypes.RoomMember, room.client.userID!)
+        ?.senderId;
     final success = await showFutureLoadingDialog(
       context: context,
       future: () async {
@@ -252,6 +257,12 @@ class ChatController extends State<ChatPageWithRoom>
       return;
     }
     await _tryLoadTimeline();
+    if (inviter == null) return;
+    await room.postLoad();
+    if (!mounted) return;
+    await askRelationships(context, room, [
+      inviter,
+    ], skipLabel: L10n.of(context).later);
   }
 
   Future<void> leaveChat() async {
