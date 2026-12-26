@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_permissions_settings/chat_permissions_settings.dart';
 import 'package:fluffychat/pages/chat_permissions_settings/permission_list_tile.dart';
@@ -47,7 +48,7 @@ class ChatPermissionsSettingsView extends StatelessWidget {
             )..removeWhere((k, v) => v is! int);
             eventsPowerLevels[MatrixRtcCallMember.eventType] ??=
                 powerLevelsContent['state_default'] as int? ?? 50;
-            return Column(
+            return SectionColumns(
               children: [
                 ListTile(
                   leading: const Icon(Icons.info_outlined),
@@ -63,9 +64,7 @@ class ChatPermissionsSettingsView extends StatelessWidget {
                     ),
                   ),
                 ),
-                Column(
-                  mainAxisSize: .min,
-                  children: [
+                ...[
                     for (final entry in powerLevels.entries)
                       PermissionsListTile(
                         permissionKey: entry.key,
@@ -139,8 +138,7 @@ class ChatPermissionsSettingsView extends StatelessWidget {
                           category: 'events',
                         ),
                       ),
-                  ],
-                ),
+                ],
               ],
             );
           },

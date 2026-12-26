@@ -7,6 +7,7 @@ import 'package:async/async.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart' hide Result;
@@ -61,6 +62,27 @@ class ClientChooserButton extends StatelessWidget {
           ],
         ),
       ),
+      PopupMenuItem(
+        value: SettingsAction.wishlists,
+        child: Row(
+          children: [
+            const Icon(Icons.card_giftcard_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).wishlists),
+          ],
+        ),
+      ),
+      if (kIsWeb)
+        PopupMenuItem(
+          value: SettingsAction.challenges,
+          child: Row(
+            children: [
+              const Icon(Icons.emoji_events_outlined),
+              const SizedBox(width: 18),
+              Text(L10n.of(context).challenges),
+            ],
+          ),
+        ),
       PopupMenuItem(
         value: SettingsAction.archive,
         child: Row(
@@ -219,6 +241,12 @@ class ClientChooserButton extends StatelessWidget {
         case SettingsAction.settings:
           context.go('/rooms/settings');
           break;
+        case SettingsAction.wishlists:
+          context.go('/rooms/wishlists');
+          break;
+        case SettingsAction.challenges:
+          context.go('/rooms/challenges');
+          break;
         case SettingsAction.archive:
           context.go('/rooms/archive');
           break;
@@ -237,5 +265,7 @@ enum SettingsAction {
   invite,
   support,
   settings,
+  wishlists,
+  challenges,
   archive,
 }

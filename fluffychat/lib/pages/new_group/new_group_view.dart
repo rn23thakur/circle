@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -24,7 +25,6 @@ class NewGroupView extends StatelessWidget {
     final theme = Theme.of(context);
 
     final avatar = controller.avatar;
-    final space = controller.space;
     final filter = controller.searchController.text.trim().toLowerCase();
     final radioScaleFactor =
         {
@@ -40,11 +40,7 @@ class NewGroupView extends StatelessWidget {
             onPressed: controller.loading ? null : Navigator.of(context).pop,
           ),
         ),
-        title: Text(
-          controller.createGroupType == CreateGroupType.space
-              ? L10n.of(context).newSpace
-              : L10n.of(context).newGroup,
-        ),
+        title: Text(L10n.of(context).newGroup),
         actionsPadding: EdgeInsets.symmetric(horizontal: 12),
         actions: [
           ElevatedButton.icon(
@@ -70,190 +66,172 @@ class NewGroupView extends StatelessWidget {
       body: MaxWidthBody(
         child: Column(
           children: <Widget>[
-            if (space != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
-                child: Material(
-                  color: theme.colorScheme.tertiaryContainer,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        L10n.of(context).willBeCreatedInSpace(
-                          space.getLocalizedDisplayname(
-                            MatrixLocals(L10n.of(context)),
+            const SizedBox(height: 16),
+            SideBySide(
+              left: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: TextField(
+                      controller: controller.nameController,
+                      autocorrect: false,
+                      autofocus: true,
+                      readOnly: controller.loading,
+                      decoration: InputDecoration(
+                        suffixIcon: IconButton(
+                          onPressed: controller.loading
+                              ? null
+                              : controller.selectPhoto,
+                          icon: CircleAvatar(
+                            child: avatar == null
+                                ? const Icon(Icons.add_a_photo_outlined)
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(90),
+                                    child: Image.memory(
+                                      avatar,
+                                      width: Avatar.defaultSize,
+                                      height: Avatar.defaultSize,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
                           ),
                         ),
-                        style: TextStyle(
-                          color: theme.colorScheme.onTertiaryContainer,
-                        ),
+                        hintText: L10n.of(context).groupNameHint,
+                        labelText: L10n.of(context).groupName,
                       ),
                     ),
                   ),
-                ),
-              )
-            else
-              SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: TextField(
-                controller: controller.nameController,
-                autocorrect: false,
-                autofocus: true,
-                readOnly: controller.loading,
-                decoration: InputDecoration(
-                  suffixIcon: IconButton(
-                    onPressed: controller.loading
-                        ? null
-                        : controller.selectPhoto,
-                    icon: CircleAvatar(
-                      child: avatar == null
-                          ? const Icon(Icons.add_a_photo_outlined)
-                          : ClipRRect(
-                              borderRadius: BorderRadius.circular(90),
-                              child: Image.memory(
-                                avatar,
-                                width: Avatar.defaultSize,
-                                height: Avatar.defaultSize,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                  SizedBox(height: 8),
+                  RadioGroup<CreateRoomPreset>(
+                    groupValue: controller.createRoomPreset,
+                    onChanged: controller.setCreateRoomPreset,
+                    child: Column(
+                      mainAxisSize: .min,
+                      children: [
+                        RadioListTile.adaptive(
+                          enabled: !controller.loading,
+                          radioScaleFactor: radioScaleFactor,
+                          value: CreateRoomPreset.privateChat,
+                          title: Text(L10n.of(context).invitedUsersOnly),
+                        ),
+                        RadioListTile.adaptive(
+                          enabled: !controller.loading,
+                          radioScaleFactor: radioScaleFactor,
+                          value: CreateRoomPreset.publicChat,
+                          title: Text(L10n.of(context).anyoneCanJoin),
+                        ),
+                      ],
                     ),
-                  ),
-                  hintText: L10n.of(context).groupNameHint,
-                  labelText: controller.createGroupType == CreateGroupType.space
-                      ? L10n.of(context).spaceName
-                      : L10n.of(context).groupName,
-                ),
-              ),
-            ),
-            if (controller.createGroupType == .space)
-              ListTile(subtitle: Text(L10n.of(context).newSpaceDescription))
-            else
-              SizedBox(height: 8),
-            RadioGroup<CreateRoomPreset>(
-              groupValue: controller.createRoomPreset,
-              onChanged: controller.setCreateRoomPreset,
-              child: Column(
-                mainAxisSize: .min,
-                children: [
-                  RadioListTile.adaptive(
-                    enabled: !controller.loading,
-                    radioScaleFactor: radioScaleFactor,
-                    value: CreateRoomPreset.privateChat,
-                    title: Text(L10n.of(context).invitedUsersOnly),
-                  ),
-                  RadioListTile.adaptive(
-                    enabled: !controller.loading,
-                    radioScaleFactor: radioScaleFactor,
-                    value: CreateRoomPreset.publicChat,
-                    title: Text(L10n.of(context).anyoneCanJoin),
                   ),
                 ],
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(16),
-              child: TextField(
-                controller: controller.searchController,
-                readOnly: controller.loading,
-                onChanged: controller.onSearchTextChanged,
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: theme.colorScheme.secondaryContainer,
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  hintText: L10n.of(context).searchForUsers,
-                  prefixIcon: Icon(Icons.search_outlined),
-                  suffixIcon: controller.isSearching
-                      ? CircularProgressIndicator.adaptive()
-                      : controller.searchController.text.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: Icon(Icons.close),
-                          onPressed: controller.cancelSearch,
-                          tooltip: L10n.of(context).cancel,
+              right: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(16),
+                    child: TextField(
+                      controller: controller.searchController,
+                      readOnly: controller.loading,
+                      onChanged: controller.onSearchTextChanged,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: theme.colorScheme.secondaryContainer,
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(99),
                         ),
-                ),
-              ),
-            ),
-            AnimatedContainer(
-              duration: FluffyThemes.animationDuration,
-              curve: FluffyThemes.animationCurve,
-              height: controller.selectedUsers.isEmpty ? 0 : 52,
-              child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                scrollDirection: .horizontal,
-                itemCount: controller.selectedUsers.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, i) {
-                  final profile = controller.selectedUsers[i];
-                  final name = profile.displayName ?? profile.userId.localpart;
-                  return FilterChip(
-                    avatar: Avatar(
-                      name: name,
-                      mxContent: profile.avatarUrl,
-                      size: 20,
+                        hintText: L10n.of(context).searchForUsers,
+                        prefixIcon: Icon(Icons.search_outlined),
+                        suffixIcon: controller.isSearching
+                            ? CircularProgressIndicator.adaptive()
+                            : controller.searchController.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: Icon(Icons.close),
+                                onPressed: controller.cancelSearch,
+                                tooltip: L10n.of(context).cancel,
+                              ),
+                      ),
                     ),
-                    label: Text(name),
-                    onDeleted: () => controller.toggleUser(profile),
-                    onSelected: (_) {},
-                  );
-                },
-              ),
-            ),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: controller.foundUsers.length,
-              itemBuilder: (context, i) {
-                final profile = controller.foundUsers[i];
-                final isSelected = controller.selectedUsers.contains(profile);
-                if (!'${profile.displayName ?? ''}${profile.userId}'
-                    .trim()
-                    .toLowerCase()
-                    .contains(filter)) {
-                  return const SizedBox.shrink();
-                }
+                  ),
+                  AnimatedContainer(
+                    duration: FluffyThemes.animationDuration,
+                    curve: FluffyThemes.animationCurve,
+                    height: controller.selectedUsers.isEmpty ? 0 : 52,
+                    child: ListView.separated(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      scrollDirection: .horizontal,
+                      itemCount: controller.selectedUsers.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, i) {
+                        final profile = controller.selectedUsers[i];
+                        final name = profile.displayName ?? profile.userId.localpart;
+                        return FilterChip(
+                          avatar: Avatar(
+                            name: name,
+                            mxContent: profile.avatarUrl,
+                            size: 20,
+                          ),
+                          label: Text(name),
+                          onDeleted: () => controller.toggleUser(profile),
+                          onSelected: (_) {},
+                        );
+                      },
+                    ),
+                  ),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: controller.foundUsers.length,
+                    itemBuilder: (context, i) {
+                      final profile = controller.foundUsers[i];
+                      final isSelected = controller.selectedUsers.contains(profile);
+                      if (!'${profile.displayName ?? ''}${profile.userId}'
+                          .trim()
+                          .toLowerCase()
+                          .contains(filter)) {
+                        return const SizedBox.shrink();
+                      }
 
-                return CheckboxListTile.adaptive(
-                  checkboxShape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(90),
+                      return CheckboxListTile.adaptive(
+                        checkboxShape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(90),
+                        ),
+                        checkboxScaleFactor:
+                            {
+                              TargetPlatform.iOS,
+                              TargetPlatform.macOS,
+                            }.contains(defaultTargetPlatform)
+                            ? 1.5
+                            : 1.0,
+                        controlAffinity: ListTileControlAffinity.trailing,
+                        secondary: Avatar(
+                          name: profile.displayName ?? profile.userId.localpart,
+                          mxContent: profile.avatarUrl,
+                        ),
+                        title: Text(
+                          profile.displayName ?? profile.userId.localpart,
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        ),
+                        subtitle: Text(
+                          profile.userId,
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        ),
+                        value: isSelected,
+                        onChanged:
+                            controller.loading ||
+                                (!isSelected &&
+                                    controller.selectedUsers.length >=
+                                        AppSettings.roomCreationMaxInvite.value)
+                            ? null
+                            : (_) => controller.toggleUser(profile),
+                      );
+                    },
                   ),
-                  checkboxScaleFactor:
-                      {
-                        TargetPlatform.iOS,
-                        TargetPlatform.macOS,
-                      }.contains(defaultTargetPlatform)
-                      ? 1.5
-                      : 1.0,
-                  controlAffinity: ListTileControlAffinity.trailing,
-                  secondary: Avatar(
-                    name: profile.displayName ?? profile.userId.localpart,
-                    mxContent: profile.avatarUrl,
-                  ),
-                  title: Text(
-                    profile.displayName ?? profile.userId.localpart,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                  ),
-                  subtitle: Text(
-                    profile.userId,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                  ),
-                  value: isSelected,
-                  onChanged:
-                      controller.loading ||
-                          (!isSelected &&
-                              controller.selectedUsers.length >=
-                                  AppSettings.roomCreationMaxInvite.value)
-                      ? null
-                      : (_) => controller.toggleUser(profile),
-                );
-              },
+                ],
+              ),
             ),
           ],
         ),

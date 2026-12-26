@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:go_router/go_router.dart';
@@ -80,7 +81,7 @@ class ChatMembersView extends StatelessWidget {
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(16.0),
-                  child: CircularProgressIndicator.adaptive(),
+                  child: CircleLoader(),
                 ),
               )
             : ListView.builder(

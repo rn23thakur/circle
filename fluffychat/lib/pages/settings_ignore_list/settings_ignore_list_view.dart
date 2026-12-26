@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
@@ -38,7 +39,7 @@ class SettingsIgnoreListView extends StatelessWidget {
           ),
           builder: (context, asyncSnapshot) {
             if (client.prevBatch == null) {
-              return const Center(child: CircularProgressIndicator.adaptive());
+              return const Center(child: CircleLoader());
             }
             return Column(
               mainAxisSize: .min,

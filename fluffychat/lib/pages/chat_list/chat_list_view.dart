@@ -20,17 +20,13 @@ class ChatListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final oneColumnSpacesMode =
+    final oneColumnRailMode =
         !FluffyThemes.isColumnMode(context) &&
         AppSettings.displayNavigationRail.value;
     return PopScope(
-      canPop: !controller.isSearchMode && controller.activeSpaceId == null,
+      canPop: !controller.isSearchMode,
       onPopInvokedWithResult: (pop, _) {
         if (pop) return;
-        if (controller.activeSpaceId != null) {
-          controller.clearActiveSpace();
-          return;
-        }
         if (controller.isSearchMode) {
           controller.cancelSearch();
           return;
@@ -46,11 +42,7 @@ class ChatListView extends StatelessWidget {
               child:
                   (FluffyThemes.isColumnMode(context) ||
                       AppSettings.displayNavigationRail.value)
-                  ? SpacesNavigationRail(
-                      activeSpaceId: controller.activeSpaceId,
-                      onGoToChats: controller.clearActiveSpace,
-                      onGoToSpaceId: controller.setActiveSpace,
-                    )
+                  ? const CircleNavigationRail()
                   : SizedBox(
                       width: 0,
                       height: MediaQuery.sizeOf(context).height,
@@ -68,24 +60,24 @@ class ChatListView extends StatelessWidget {
               excludeFromSemantics: true,
               behavior: HitTestBehavior.translucent,
               child: Scaffold(
-                backgroundColor: oneColumnSpacesMode
+                backgroundColor: oneColumnRailMode
                     ? Theme.of(context).colorScheme.surfaceContainer
                     : null,
                 body: SafeArea(
-                  top: oneColumnSpacesMode,
+                  top: oneColumnRailMode,
                   bottom: false,
                   left: false,
                   right: false,
                   child: Material(
-                    clipBehavior: oneColumnSpacesMode
+                    clipBehavior: oneColumnRailMode
                         ? Clip.hardEdge
                         : Clip.none,
-                    borderRadius: oneColumnSpacesMode
+                    borderRadius: oneColumnRailMode
                         ? BorderRadius.only(
                             topLeft: Radius.circular(AppConfig.borderRadius),
                           )
                         : null,
-                    color: oneColumnSpacesMode
+                    color: oneColumnRailMode
                         ? Theme.of(context).colorScheme.surface
                         : null,
                     child: ChatListViewBody(controller),
@@ -93,7 +85,6 @@ class ChatListView extends StatelessWidget {
                 ),
                 floatingActionButton:
                     !controller.isSearchMode &&
-                        controller.activeSpaceId == null &&
                         !FluffyThemes.isColumnMode(context)
                     ? ValueListenableBuilder(
                         valueListenable: controller.scrolledToTop,

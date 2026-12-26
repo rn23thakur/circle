@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/challenges/challenge_message.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:matrix/matrix.dart';
 
@@ -34,6 +35,8 @@ extension IsStateExtension on Event {
       }.contains(relationshipType) &&
       // always filter out m.key.* and other known but unimportant events
       !isKnownHiddenStates &&
+      // challenges stay on their own screens, except releases and shares
+      !isChallengeActivity &&
       // event types to hide: redaction and reaction events
       // if a reaction has been redacted we also want it to be hidden in the timeline
       !{EventTypes.Reaction, EventTypes.Redaction}.contains(type) &&

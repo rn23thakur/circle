@@ -2867,5 +2867,53 @@
     },
     "newGroup": "New group",
     "spoiler": "Spoiler",
-    "groupNameHint": "Cupcake fan club"
+    "groupNameHint": "Cupcake fan club",
+    "challenges": "Challenges",
+    "noChallengesYet": "No challenges right now. Check back soon!",
+    "playWithGroup": "Play with a group",
+    "tryChallenge": "Try this challenge",
+    "shareWithGroup": "Share with a group",
+    "challengesNeedGroup": "Create a group first, then come back to play together.",
+    "confirmItsYou": "Confirm it's you",
+    "confirmItsYouDescription": "To keep your account safe, please sign in again in the window that opens.",
+    "finishInOtherWindow": "Finish signing in",
+    "finishInOtherWindowDescription": "Sign in using the other window. If this message stays open afterwards, click Continue. If no window opened, allow pop-ups for this site and try again.",
+    "continueLabel": "Continue",
+    "wishlist": "Wishlist",
+    "wishlistDescription": "Shared wishes and everyone's own lists",
+    "wishlists": "Wishlists",
+    "myWishlist": "My wishlist",
+    "myWishlistDescription": "People in your groups can see it",
+    "groupWishlist": "Group wishlist",
+    "memberWishlists": "Members",
+    "wishlistOf": "{name}: wishlist",
+    "@wishlistOf": {
+        "type": "String",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "addWish": "Add a wish",
+    "noWishesYet": "No wishes yet",
+    "wishDescription": "What do you wish for?",
+    "wishProductLink": "Product link (optional)",
+    "wishAddPhoto": "Add a photo",
+    "wishAddDocument": "Add a document",
+    "wishOpenPhoto": "Open photo",
+    "wishNeedsDescription": "Please describe the wish",
+    "wishInvalidLink": "Please enter a valid web link",
+    "wishNotAnImage": "This file is not an image",
+    "wishAddedBy": "Added by {name}",
+    "@wishAddedBy": {
+        "type": "String",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "removeWishQuestion": "Remove this wish?",
+    "wishlistNotInEncryptedGroups": "Group wishlists are not available in encrypted groups. Create a new group to use one."
 }

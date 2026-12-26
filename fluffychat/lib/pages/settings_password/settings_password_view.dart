@@ -22,6 +22,7 @@ class SettingsPasswordView extends StatelessWidget {
       body: ListTileTheme(
         iconColor: theme.colorScheme.onSurface,
         child: MaxWidthBody(
+          maxWidth: 600,
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(

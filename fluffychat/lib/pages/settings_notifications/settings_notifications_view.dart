@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -63,7 +64,7 @@ class SettingsNotificationsView extends StatelessWidget {
                   context,
                 ).client.clientName];
             return SelectionArea(
-              child: Column(
+              child: SectionColumns(
                 children: [
                   if (kDebugMode && lastReceivedPush != null)
                     ListTile(

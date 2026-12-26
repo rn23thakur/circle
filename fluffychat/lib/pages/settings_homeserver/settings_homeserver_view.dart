@@ -5,6 +5,8 @@
 
 import 'dart:convert';
 
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -42,8 +44,7 @@ class SettingsHomeserverView extends StatelessWidget {
       body: MaxWidthBody(
         withScrolling: true,
         child: SelectionArea(
-          child: Column(
-            mainAxisSize: .min,
+          child: SectionColumns(
             children: [
               ListTile(
                 title: Text(
@@ -73,7 +74,7 @@ class SettingsHomeserverView extends StatelessWidget {
                   }
                   if (data == null) {
                     return const Center(
-                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                      child: CircleLoader(),
                     );
                   }
                   final supportPage = data.supportPage;
@@ -146,7 +147,7 @@ class SettingsHomeserverView extends StatelessWidget {
                   final data = snapshot.data;
                   if (data == null) {
                     return const Center(
-                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                      child: CircleLoader(),
                     );
                   }
                   return Column(
@@ -205,7 +206,7 @@ class SettingsHomeserverView extends StatelessWidget {
                   final wellKnown = snapshot.data;
                   if (wellKnown == null) {
                     return const Center(
-                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                      child: CircleLoader(),
                     );
                   }
                   final identityServer = wellKnown.mIdentityServer;

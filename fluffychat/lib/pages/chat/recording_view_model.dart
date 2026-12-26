@@ -58,7 +58,15 @@ class RecordingViewModelState extends State<RecordingViewModel> {
         return;
       }
     }
-    if (await AudioRecorder().hasPermission() == false) return;
+    if (await AudioRecorder().hasPermission() == false) {
+      if (!mounted) return;
+      showOkAlertDialog(
+        context: context,
+        title: L10n.of(context).oopsSomethingWentWrong,
+        message: L10n.of(context).noPermission,
+      );
+      return;
+    }
 
     final audioRecorder = _audioRecorder ??= AudioRecorder();
     setState(() {});

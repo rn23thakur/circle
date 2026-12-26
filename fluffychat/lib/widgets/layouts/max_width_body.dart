@@ -3,10 +3,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:fluffychat/config/app_config.dart';
+import 'dart:math';
+
 import 'package:fluffychat/config/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Fills the width of the window. Pass a smaller [maxWidth] for short forms.
 class MaxWidthBody extends StatelessWidget {
   final Widget child;
   final double maxWidth;
@@ -15,7 +17,7 @@ class MaxWidthBody extends StatelessWidget {
 
   const MaxWidthBody({
     required this.child,
-    this.maxWidth = 600,
+    this.maxWidth = 1600,
     this.withScrolling = true,
     this.innerPadding,
     super.key,
@@ -25,30 +27,19 @@ class MaxWidthBody extends StatelessWidget {
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final theme = Theme.of(context);
-
-          const desiredWidth = FluffyThemes.columnWidth * 1.5;
-          final body = constraints.maxWidth <= desiredWidth
+          final isWide = constraints.maxWidth > FluffyThemes.columnWidth * 1.5;
+          final body = !isWide
               ? child
-              : Container(
+              : Align(
                   alignment: Alignment.topCenter,
-                  padding: const EdgeInsets.all(32),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: FluffyThemes.columnWidth * 1.5,
-                    ),
-                    child: Material(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppConfig.borderRadius,
-                        ),
-                        side: BorderSide(color: theme.dividerColor),
+                  child: SizedBox(
+                    width: min(constraints.maxWidth, maxWidth),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
                       ),
-                      clipBehavior: Clip.hardEdge,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16.0),
-                        child: child,
-                      ),
+                      child: child,
                     ),
                   ),
                 );

@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/archive/archive.dart';
 import 'package:fluffychat/pages/chat_list/chat_list_item.dart';
@@ -50,7 +51,7 @@ class ArchiveView extends StatelessWidget {
               }
               if (!snapshot.hasData) {
                 return const Center(
-                  child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                  child: CircleLoader(),
                 );
               } else {
                 if (controller.archive.isEmpty) {

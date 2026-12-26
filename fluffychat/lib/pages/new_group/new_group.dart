@@ -19,13 +19,7 @@ import 'package:matrix/matrix.dart' as sdk;
 import 'package:matrix/matrix.dart';
 
 class NewGroup extends StatefulWidget {
-  final CreateGroupType createGroupType;
-  final String? spaceId;
-  const NewGroup({
-    this.createGroupType = CreateGroupType.group,
-    this.spaceId,
-    super.key,
-  });
+  const NewGroup({super.key});
 
   @override
   NewGroupController createState() => NewGroupController();
@@ -49,8 +43,6 @@ class NewGroupController extends State<NewGroup> {
   final TextEditingController searchController = TextEditingController();
 
   List<Profile> foundUsers = [];
-
-  CreateGroupType get createGroupType => widget.createGroupType;
 
   Future<void> selectPhoto() async {
     final photo = await selectFiles(
@@ -94,14 +86,9 @@ class NewGroupController extends State<NewGroup> {
           ),
       ],
     );
-    await _addToSpace(roomId);
     if (!mounted) return;
 
-    if (widget.spaceId != null) {
-      context.go('/rooms?spaceId=${widget.spaceId}');
-    } else {
-      context.go('/rooms/$roomId');
-    }
+    context.go('/rooms/$roomId');
   }
 
   Future<void> searchUsers() async {
@@ -142,62 +129,10 @@ class NewGroupController extends State<NewGroup> {
     }
   }
 
-  Future<void> _createSpace() async {
-    if (!mounted) return;
-    final spaceId = await Matrix.of(context).client.createRoom(
-      preset: createRoomPreset,
-      creationContent: {'type': RoomCreationTypes.mSpace},
-      visibility: createRoomPreset == sdk.CreateRoomPreset.publicChat
-          ? sdk.Visibility.public
-          : null,
-      invite: selectedUsers.isEmpty
-          ? null
-          : selectedUsers.map((profile) => profile.userId).toList(),
-      name: nameController.text.trim(),
-      powerLevelContentOverride: {'events_default': 100},
-      initialState: [
-        if (avatar != null)
-          sdk.StateEvent(
-            type: sdk.EventTypes.RoomAvatar,
-            content: {'url': avatarUrl.toString()},
-          ),
-      ],
-    );
-    await _addToSpace(spaceId);
-    if (!mounted) return;
-    if (widget.spaceId != null) {
-      context.go('/rooms?spaceId=${widget.spaceId}');
-    } else {
-      context.pop<String>(spaceId);
-    }
-  }
-
-  Future<void> _addToSpace(String roomId) async {
-    final spaceId = widget.spaceId;
-    if (spaceId != null) {
-      final activeSpace = Matrix.of(
-        context,
-      ).client.getRoomById(RoomId(spaceId));
-      if (activeSpace == null) {
-        throw Exception('Can not add group to space: Space not found $spaceId');
-      }
-      await activeSpace.postLoad();
-      await activeSpace.setSpaceChild(roomId);
-    }
-  }
-
   Future<void> submitAction([_]) async {
     final client = Matrix.of(context).client;
 
     try {
-      if (nameController.text.trim().isEmpty &&
-          createGroupType == CreateGroupType.space) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(L10n.of(context).pleaseFillOut)));
-        return;
-      }
-
       setState(() {
         loading = true;
       });
@@ -207,12 +142,7 @@ class NewGroupController extends State<NewGroup> {
 
       if (!mounted) return;
 
-      switch (createGroupType) {
-        case CreateGroupType.group:
-          await _createGroup();
-        case CreateGroupType.space:
-          await _createSpace();
-      }
+      await _createGroup();
     } catch (e, s) {
       sdk.Logs().d('Unable to create group', e, s);
       setState(() {
@@ -222,12 +152,6 @@ class NewGroupController extends State<NewGroup> {
         loading = false;
       });
     }
-  }
-
-  Room? get space {
-    final spaceId = widget.spaceId;
-    if (spaceId == null) return null;
-    return Matrix.of(context).client.getRoomById(RoomId(spaceId));
   }
 
   void toggleUser(Profile user) {
@@ -240,12 +164,6 @@ class NewGroupController extends State<NewGroup> {
 
   @override
   void initState() {
-    final space = this.space;
-    if (space != null) {
-      createRoomPreset = space.joinRules == JoinRules.public
-          ? sdk.CreateRoomPreset.publicChat
-          : sdk.CreateRoomPreset.privateChat;
-    }
     searchUsers();
 
     super.initState();
@@ -292,5 +210,3 @@ class NewGroupController extends State<NewGroup> {
     });
   }
 }
-
-enum CreateGroupType { group, space }

@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_access_settings/chat_access_settings_controller.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
@@ -38,8 +39,7 @@ class ChatAccessSettingsPageView extends StatelessWidget {
                     ?.content
                     .tryGetList<String>('alt_aliases') ??
                 [];
-            return Column(
-              mainAxisSize: .min,
+            return SectionColumns(
               children: [
                 ListTile(
                   title: Text(

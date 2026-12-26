@@ -5,10 +5,11 @@
 
 import 'dart:math';
 
+import 'package:fluffychat/circle/widgets/group_split.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmptyPage extends StatelessWidget {
-  static const double _width = 400;
+  static const double _width = 560;
   const EmptyPage({super.key});
   @override
   Widget build(BuildContext context) {
@@ -24,12 +25,9 @@ class EmptyPage extends StatelessWidget {
       extendBodyBehindAppBar: true,
       body: Container(
         alignment: Alignment.center,
-        child: Image.asset(
-          'assets/logo/mini/logo_mono_mini.png',
+        child: GroupSplit(
+          size: width,
           color: theme.colorScheme.surfaceContainerHigh,
-          width: width,
-          height: width,
-          filterQuality: FilterQuality.medium,
         ),
       ),
     );

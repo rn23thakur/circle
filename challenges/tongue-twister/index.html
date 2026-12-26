@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tongue Twister</title>
+  <link rel="stylesheet" href="../sdk/circle.css">
+  <style>
+    #line { font-size: 26px; line-height: 1.4; font-weight: 600; }
+    #result { justify-items: center; text-align: center; }
+    #comment { font-size: 20px; font-weight: 600; }
+    .score { position: relative; width: 144px; height: 144px; display: grid; place-items: center; }
+    .score svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .score circle { fill: none; stroke: var(--border); stroke-width: 12; }
+    #ring { stroke: var(--text); stroke-dasharray: 0 100; transition: stroke-dasharray .6s cubic-bezier(.65, 0, .35, 1); }
+    @media (prefers-reduced-motion: reduce) { #ring { transition: none; } }
+    #points { font-size: 32px; font-weight: 700; line-height: 1; }
+    #record { min-height: 64px; font-size: 18px; }
+    #record.recording { background: var(--error); border-color: var(--error); color: var(--bg); }
+    /* Rings spread from the button while the microphone is on */
+    #record { position: relative; }
+    #record.recording::before, #record.recording::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit;
+      border: 2px solid var(--error); animation: ripple 2.4s cubic-bezier(.65, 0, .35, 1) infinite;
+    }
+    #record.recording::after { animation-delay: 1.2s; }
+    @keyframes ripple { from { opacity: .8; } to { inset: -16px; opacity: 0; } }
+    #line.changed { animation: appear .6s cubic-bezier(.65, 0, .35, 1) both; }
+    @media (prefers-reduced-motion: reduce) { #line.changed, #record::before, #record::after { animation: none !important; } }
+    ol { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+    li:first-child { border: 0; }
+    li small { display: block; color: var(--muted); }
+    li.mine span { font-weight: 700; }
+    li.mine small { font-weight: 400; }
+    .tabs button { min-height: 0; padding: 6px 14px; font-size: 14px; }
+    .tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+    .boards { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+    #code { font-size: 32px; font-weight: 700; letter-spacing: .15em; user-select: all; }
+    #join-code { flex: 1; min-width: 0; width: 140px; cursor: text; text-transform: uppercase; }
+    #join-code::placeholder { text-transform: none; color: var(--muted); }
+    form { margin: 0; }
+    li span { overflow-wrap: anywhere; flex: 1; }
+    li .place { flex: none; width: 24px; text-align: center; }
+    @media (min-width: 900px) {
+      #play { padding: 32px; gap: 20px; }
+      #line { font-size: 40px; }
+      .score { width: 200px; height: 200px; }
+      #points { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="column">
+    <section class="card" id="needs-bot" hidden>
+      <h2 class="row"><i class="icon icon-bot" aria-hidden="true"></i>Add the Circle bot</h2>
+      <p>The bot runs this challenge and scores your voice notes.</p>
+      <button class="primary" id="invite"><i class="icon icon-add" aria-hidden="true"></i>Add bot to group</button>
+    </section>
+
+    <section class="card" id="play" hidden>
+      <p class="muted" id="group"></p>
+      <p id="line"></p>
+      <div class="row"><button id="listen" hidden><i class="icon icon-listen" aria-hidden="true"></i>Listen</button></div>
+      <button class="primary" id="record"><i class="icon icon-record" aria-hidden="true"></i><span>Start recording</span></button>
+      <p class="muted">Your recording is sent to Sarvam AI for scoring. It doesn't appear in the group chat. You get 5 tries.</p>
+    </section>
+
+    <section class="card" id="result" hidden aria-live="polite">
+      <div class="score">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="ring" cx="50" cy="50" r="44" pathLength="100"/></svg>
+        <p id="points"></p>
+      </div>
+      <p id="comment"></p>
+      <p class="muted" id="heard"></p>
+    </section>
+
+    <button id="share" hidden><i class="icon icon-share" aria-hidden="true"></i>Share your score</button>
+
+    <p id="status" role="status" class="muted"></p>
+    </div>
+    <div class="column">
+    <section class="card" id="new" hidden>
+      <h2>New tongue twister</h2>
+      <div class="row">
+        <select id="language" aria-label="Language">
+          <option value="hindi">Hindi</option><option value="english">English</option>
+          <option value="marathi">Marathi</option><option value="bengali">Bengali</option>
+          <option value="tamil">Tamil</option><option value="telugu">Telugu</option>
+          <option value="kannada">Kannada</option><option value="malayalam">Malayalam</option>
+          <option value="gujarati">Gujarati</option><option value="punjabi">Punjabi</option>
+        </select>
+        <button id="start">Start for everyone</button>
+      </div>
+    </section>
+
+    <section class="card" id="in-battle" hidden>
+      <h2 class="row"><i class="icon icon-battle" aria-hidden="true"></i>Battle code</h2>
+      <p id="code"></p>
+      <button id="copy">Copy code</button>
+      <p class="muted">Send it to another group. They enter it here, on their own Tongue Twister page.</p>
+    </section>
+
+    <section class="card" id="battle" hidden>
+      <h2 class="row"><i class="icon icon-battle" aria-hidden="true"></i>Group battle</h2>
+      <p class="muted">Compete with other groups on the same tongue twister. They see only your group's name and score.</p>
+      <button id="start-battle">Start a battle</button>
+      <form class="row" id="join">
+        <input id="join-code" aria-label="Battle code" placeholder="Enter a code" maxlength="6" autocomplete="off" spellcheck="false">
+        <button id="join-battle">Join</button>
+      </form>
+    </section>
+    <div class="boards">
+      <section class="card" id="board" hidden>
+        <h2 class="row"><i class="icon icon-challenge" aria-hidden="true"></i>This group</h2>
+        <div class="row tabs">
+          <button id="tab-now" aria-pressed="true">This challenge</button>
+          <button id="tab-week" aria-pressed="false">This week</button>
+        </div>
+        <ol id="scores"></ol>
+      </section>
+      <section class="card" id="battle-board" hidden>
+        <h2 class="row"><i class="icon icon-battle" aria-hidden="true"></i>Between groups</h2>
+        <ol id="battle-scores"></ol>
+        <p class="muted" id="battle-note"></p>
+      </section>
+    </div>
+    </div>
+  </main>
+  <script src="../sdk/circle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

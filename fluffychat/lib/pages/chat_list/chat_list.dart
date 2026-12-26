@@ -62,13 +62,11 @@ extension LocalizedActiveFilter on ActiveFilter {
 
 class ChatList extends StatefulWidget {
   final String? activeChat;
-  final String? activeSpace;
   final bool displayNavigationRail;
 
   const ChatList({
     super.key,
     required this.activeChat,
-    this.activeSpace,
     this.displayNavigationRail = false,
   });
 
@@ -86,27 +84,6 @@ class ChatListController extends State<ChatList>
 
   late ActiveFilter activeFilter;
   String? activeTag;
-
-  String? _activeSpaceId;
-
-  String? get activeSpaceId => _activeSpaceId;
-
-  Future<void> setActiveSpace(String spaceId) async {
-    await Matrix.of(context).client.getRoomById(RoomId(spaceId))!.postLoad();
-    if (!mounted) return;
-    if (!FluffyThemes.isColumnMode(context) &&
-        !AppSettings.displayNavigationRail.value) {
-      await AppSettings.displayNavigationRail.setItem(true);
-    }
-
-    setState(() {
-      _activeSpaceId = spaceId;
-    });
-  }
-
-  void clearActiveSpace() => setState(() {
-    _activeSpaceId = null;
-  });
 
   Future<void> _onCallEvent(CallEvent? event) async {
     switch (event) {
@@ -142,26 +119,22 @@ class ChatListController extends State<ChatList>
       return;
     }
 
-    if (room.membership == .join && room.isSpace) {
-      setActiveSpace(room.id);
-      return;
-    }
-
     context.go('/rooms/${room.id}');
   }
 
   bool Function(Room) getRoomFilterByActiveFilter(ActiveFilter activeFilter) {
     switch (activeFilter) {
       case ActiveFilter.allChats:
-        return (room) => true;
+        return (room) => !room.isSpace;
       case ActiveFilter.messages:
         return (room) => !room.isSpace && room.isDirectChat;
       case ActiveFilter.groups:
         return (room) => !room.isSpace && !room.isDirectChat;
       case ActiveFilter.unread:
-        return (room) => room.isUnreadOrInvited;
+        return (room) => !room.isSpace && room.isUnreadOrInvited;
       case ActiveFilter.tag:
-        return (room) => room.tags.keys.contains(activeTag);
+        return (room) =>
+            !room.isSpace && room.tags.keys.contains(activeTag);
     }
   }
 
@@ -327,16 +300,6 @@ class ChatListController extends State<ChatList>
     }
   }
 
-  Future<void> editSpace(BuildContext context, String spaceId) async {
-    await Matrix.of(context).client.getRoomById(RoomId(spaceId))!.postLoad();
-    if (!context.mounted) return;
-    context.push('/rooms/$spaceId/details');
-  }
-
-  // Needs to match GroupsSpacesEntry for 'separate group' checking.
-  List<Room> get spaces =>
-      Matrix.of(context).client.rooms.where((r) => r.isSpace).toList();
-
   String? get activeChat => widget.activeChat;
 
   void _processIncomingSharedMedia(List<SharedMediaFile> files) {
@@ -400,15 +363,6 @@ class ChatListController extends State<ChatList>
   StreamSubscription? _onRoomTagUpdate;
 
   @override
-  void didUpdateWidget(covariant ChatList oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.activeSpace != null &&
-        widget.activeSpace != oldWidget.activeSpace) {
-      setActiveSpace(widget.activeSpace!);
-    }
-  }
-
-  @override
   void initState() {
     _initReceiveSharingIntent();
 
@@ -430,9 +384,6 @@ class ChatListController extends State<ChatList>
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.activeSpace != null) {
-        setActiveSpace(widget.activeSpace!);
-      }
       if (mounted) {
         searchServer = Matrix.of(
           context,
@@ -509,7 +460,6 @@ class ChatListController extends State<ChatList>
   Future<void> chatContextAction(
     Room room,
     BuildContext posContext, [
-    Room? space,
     Offset? globalPosition,
   ]) async {
     final RelativeRect position;
@@ -530,16 +480,6 @@ class ChatListController extends State<ChatList>
         Offset.zero & overlay.size,
       );
     }
-
-    final spacesWithPowerLevels = room.client.rooms
-        .where(
-          (space) =>
-              space.isSpace &&
-              space.id != room.id &&
-              space.canChangeStateEvent(EventTypes.SpaceChild) &&
-              !space.spaceChildren.any((c) => c.roomId == room.id),
-        )
-        .toList();
 
     final action = await showMenu<ChatContextAction>(
       context: posContext,
@@ -648,18 +588,6 @@ class ChatListController extends State<ChatList>
               ],
             ),
           ),
-        if (spacesWithPowerLevels.isNotEmpty)
-          PopupMenuItem(
-            value: ChatContextAction.addToSpace,
-            child: Row(
-              mainAxisSize: .min,
-              children: [
-                const Icon(Icons.group_work_outlined),
-                const SizedBox(width: 12),
-                Text(L10n.of(context).addToSpace),
-              ],
-            ),
-          ),
         PopupMenuDivider(),
         PopupMenuItem(
           value: ChatContextAction.leave,
@@ -753,28 +681,6 @@ class ChatListController extends State<ChatList>
         await showFutureLoadingDialog(context: context, future: room.leave);
 
         return;
-      case ChatContextAction.addToSpace:
-        final space = await showModalActionPopup(
-          context: context,
-          title: L10n.of(context).space,
-          cancelLabel: L10n.of(context).cancel,
-          actions: spacesWithPowerLevels
-              .map(
-                (space) => AdaptiveModalAction(
-                  value: space,
-                  label: space.getLocalizedDisplayname(
-                    MatrixLocals(L10n.of(context)),
-                  ),
-                ),
-              )
-              .toList(),
-        );
-        if (space == null) return;
-        if (!mounted) return;
-        await showFutureLoadingDialog(
-          context: context,
-          future: () => space.setSpaceChild(room.id),
-        );
       case ChatContextAction.lowPriority:
         await showFutureLoadingDialog(
           context: context,
@@ -896,6 +802,10 @@ class ChatListController extends State<ChatList>
       waitForFirstSync = true;
     });
 
+    // Verifying devices only matters for encrypted chats, which Circle does not
+    // create.
+    if (!client.rooms.any((room) => room.encrypted)) return;
+
     if (client.userDeviceKeys[client.userID!]?.deviceKeys.values.any(
           (device) => !device.verified && !device.blocked,
         ) ??
@@ -942,7 +852,6 @@ class ChatListController extends State<ChatList>
     context.go('/rooms');
     setState(() {
       activeFilter = ActiveFilter.allChats;
-      _activeSpaceId = null;
       Matrix.of(context).setActiveClient(client);
     });
     _clientStream.add(client);
@@ -951,7 +860,6 @@ class ChatListController extends State<ChatList>
   void setActiveBundle(String bundle) {
     context.go('/rooms');
     setState(() {
-      _activeSpaceId = null;
       Matrix.of(context).activeBundle = bundle;
       if (!Matrix.of(
         context,
@@ -1050,6 +958,5 @@ enum ChatContextAction {
   markUnread,
   mute,
   leave,
-  addToSpace,
   block,
 }

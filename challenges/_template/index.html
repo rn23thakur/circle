@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My challenge</title>
+  <link rel="stylesheet" href="../sdk/circle.css">
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h2 id="hello">Loading…</h2>
+      <p>Tap the button. Everyone in the group sees the count go up.</p>
+      <button class="primary" id="tap">Tap</button>
+      <p>Total taps: <strong id="count">0</strong></p>
+      <button id="share"><i class="icon icon-share" aria-hidden="true"></i>Share</button>
+    </section>
+  </main>
+  <script src="../sdk/circle.js"></script>
+  <script>
+    let taps = 0
+    const show = (message) => {
+      if (message.data.type === 'tap') document.getElementById('count').textContent = ++taps
+    }
+
+    async function start() {
+      const { me, group } = await Circle.ready()
+      document.getElementById('hello').textContent = `Hi ${me.name}! You're playing with ${group.name}`
+      Circle.onMessage(show)
+      const history = await Circle.getHistory()
+      history.forEach(show)
+    }
+
+    document.getElementById('tap').onclick = () => Circle.send({ type: 'tap' })
+    document.getElementById('share').onclick = () => Circle.share('I completed My challenge. Your turn!')
+    start()
+  </script>
+</body>
+</html>

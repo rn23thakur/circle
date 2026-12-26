@@ -5,6 +5,11 @@
 
 import 'dart:async';
 
+import 'package:fluffychat/circle/challenges/challenge_group_page.dart';
+import 'package:fluffychat/circle/challenges/challenge_player_page.dart';
+import 'package:fluffychat/circle/challenges/challenges_page.dart';
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
+import 'package:fluffychat/circle/wishlist/wishlist_pages.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/pages/archive/archive.dart';
 import 'package:fluffychat/pages/bootstrap/bootstrap_page.dart';
@@ -131,7 +136,6 @@ abstract class AppRoutes {
             ? TwoColumnLayout(
                 mainView: ChatList(
                   activeChat: state.pathParameters['roomid'],
-                  activeSpace: state.uri.queryParameters['spaceId'],
                   displayNavigationRail:
                       state.path?.startsWith('/rooms/settings') != true,
                 ),
@@ -150,8 +154,7 @@ abstract class AppRoutes {
                 ? const EmptyPage()
                 : ChatList(
                     activeChat: state.pathParameters['roomid'],
-                    activeSpace: state.uri.queryParameters['spaceId'],
-                  ),
+                    ),
           ),
           routes: [
             GoRoute(
@@ -178,6 +181,85 @@ abstract class AppRoutes {
               redirect: loggedOutRedirect,
             ),
             GoRoute(
+              path: 'challenges',
+              pageBuilder: (context, state) =>
+                  defaultPageBuilder(context, state, const ChallengesPage()),
+              redirect: loggedOutRedirect,
+              routes: [
+                GoRoute(
+                  path: ':challengeid',
+                  pageBuilder: (context, state) => defaultPageBuilder(
+                    context,
+                    state,
+                    ChallengeGroupPage(
+                      challengeId: state.pathParameters['challengeid']!,
+                    ),
+                  ),
+                  redirect: loggedOutRedirect,
+                  routes: [
+                    GoRoute(
+                      path: ':groupid',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        ChallengePlayerPage(
+                          key: ValueKey(state.uri),
+                          challengeId: state.pathParameters['challengeid']!,
+                          groupId: state.pathParameters['groupid']!,
+                          code: state.uri.queryParameters['code'],
+                        ),
+                      ),
+                      redirect: loggedOutRedirect,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'wishlists',
+              pageBuilder: (context, state) =>
+                  defaultPageBuilder(context, state, const WishlistsPage()),
+              redirect: loggedOutRedirect,
+              routes: [
+                GoRoute(
+                  path: 'mine',
+                  pageBuilder: (context, state) => defaultPageBuilder(
+                    context,
+                    state,
+                    const MyWishlistPage(),
+                  ),
+                  redirect: loggedOutRedirect,
+                ),
+                GoRoute(
+                  path: ':groupid',
+                  pageBuilder: (context, state) => defaultPageBuilder(
+                    context,
+                    state,
+                    GroupWishlistPage(
+                      key: ValueKey(state.pathParameters['groupid']),
+                      groupId: state.pathParameters['groupid']!,
+                    ),
+                  ),
+                  redirect: loggedOutRedirect,
+                  routes: [
+                    GoRoute(
+                      path: ':userid',
+                      pageBuilder: (context, state) => defaultPageBuilder(
+                        context,
+                        state,
+                        MemberWishlistPage(
+                          key: ValueKey(state.uri.path),
+                          groupId: state.pathParameters['groupid']!,
+                          userId: state.pathParameters['userid']!,
+                        ),
+                      ),
+                      redirect: loggedOutRedirect,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            GoRoute(
               path: 'newprivatechat',
               pageBuilder: (context, state) => defaultPageBuilder(
                 context,
@@ -194,24 +276,12 @@ abstract class AppRoutes {
               pageBuilder: (context, state) => defaultPageBuilder(
                 context,
                 state,
-                NewGroup(spaceId: state.uri.queryParameters['space_id']),
-              ),
-              redirect: loggedOutRedirect,
-            ),
-            GoRoute(
-              path: 'newspace',
-              pageBuilder: (context, state) => defaultPageBuilder(
-                context,
-                state,
-                NewGroup(
-                  createGroupType: CreateGroupType.space,
-                  spaceId: state.uri.queryParameters['space_id'],
-                ),
+                const NewGroup(),
               ),
               redirect: loggedOutRedirect,
             ),
             ShellRoute(
-              pageBuilder: (context, state, child) => defaultPageBuilder(
+              pageBuilder: (context, state, child) => shellPageBuilder(
                 context,
                 state,
                 FluffyThemes.isColumnMode(context)
@@ -513,6 +583,38 @@ abstract class AppRoutes {
     child: child,
   );
 
+  /// Shell routes wrap other pages, so only the page inside them animates.
+  static Page shellPageBuilder(
+    BuildContext context,
+    GoRouterState state,
+    Widget child,
+  ) => FluffyThemes.isColumnMode(context)
+      ? noTransitionPageBuilder(context, state, child)
+      : defaultPageBuilder(context, state, child);
+
+  static Page _fadePage(
+    BuildContext context,
+    GoRouterState state,
+    Widget child,
+  ) => CustomTransitionPage(
+    key: state.pageKey,
+    restorationId: state.pageKey.value,
+    transitionDuration: CircleMotion.enter,
+    reverseTransitionDuration: const Duration(milliseconds: 160),
+    transitionsBuilder: (context, animation, _, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final curved = animation.drive(CurveTween(curve: CircleMotion.easing));
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: curved.drive(Tween(begin: 0.98, end: 1.0)),
+          child: child,
+        ),
+      );
+    },
+    child: child,
+  );
+
   static Page defaultPageBuilder(
     BuildContext context,
     GoRouterState state,
@@ -525,7 +627,7 @@ abstract class AppRoutes {
       if (client != null) matrix.setActiveClient(client);
     }
     return FluffyThemes.isColumnMode(context)
-        ? noTransitionPageBuilder(context, state, child)
+        ? _fadePage(context, state, child)
         : MaterialPage(
             key: state.pageKey,
             restorationId: state.pageKey.value,

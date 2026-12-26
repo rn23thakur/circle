@@ -14,7 +14,7 @@ import 'package:matrix/matrix.dart';
 
 import 'matrix.dart';
 
-enum ChatPopupMenuActions { details, encryption, leave, search }
+enum ChatPopupMenuActions { details, encryption, leave, search, wishlist }
 
 class ChatSettingsPopupMenu extends StatefulWidget {
   final Room room;
@@ -82,6 +82,14 @@ class ChatSettingsPopupMenuState extends State<ChatSettingsPopupMenu> {
               case ChatPopupMenuActions.search:
                 context.go('/rooms/${widget.room.id}/search');
                 break;
+              case ChatPopupMenuActions.wishlist:
+                final partner = widget.room.directChatMatrixID;
+                context.push(
+                  partner == null
+                      ? '/rooms/wishlists/${widget.room.id}'
+                      : '/rooms/wishlists/${widget.room.id}/$partner',
+                );
+                break;
               case ChatPopupMenuActions.encryption:
                 context.go('/rooms/${widget.room.id}/encryption');
                 break;
@@ -96,6 +104,17 @@ class ChatSettingsPopupMenuState extends State<ChatSettingsPopupMenu> {
                     const Icon(Icons.info_outline_rounded),
                     const SizedBox(width: 12),
                     Text(L10n.of(context).chatDetails),
+                  ],
+                ),
+              ),
+            if (widget.room.membership == .join)
+              PopupMenuItem<ChatPopupMenuActions>(
+                value: ChatPopupMenuActions.wishlist,
+                child: Row(
+                  children: [
+                    const Icon(Icons.card_giftcard_outlined),
+                    const SizedBox(width: 12),
+                    Text(L10n.of(context).wishlist),
                   ],
                 ),
               ),

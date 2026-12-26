@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
@@ -52,11 +54,11 @@ class SettingsSecurityView extends StatelessWidget {
                 return const Center(
                   child: Padding(
                     padding: EdgeInsets.all(16.0),
-                    child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                    child: CircleLoader(),
                   ),
                 );
               }
-              return Column(
+              return SectionColumns(
                 children: [
                   ListTile(
                     title: Text(

@@ -11,7 +11,10 @@ import 'package:material_ui/material_ui.dart';
 abstract class FluffyThemes {
   static const double columnWidth = 380.0;
 
-  static const double maxTimelineWidth = columnWidth * 2;
+  /// Messages use the whole width of the chat.
+  static const double maxTimelineWidth = double.infinity;
+
+  static const double maxBubbleWidth = 720.0;
 
   static const double navRailWidth = 80.0;
 

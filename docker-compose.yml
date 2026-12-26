@@ -14,3 +14,23 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:5181:80"
+    volumes:
+      # Challenge screens: edit these and refresh, no rebuild needed
+      - ./challenges:/usr/share/nginx/html/challenges:ro
+      - ./nginx/app.conf:/etc/nginx/conf.d/default.conf:ro
+
+  # Tongue twister bot. Stops by itself if .env has no SARVAM_API_KEY.
+  circle-backend:
+    build: ./circle-backend
+    restart: on-failure
+    depends_on:
+      - synapse
+    environment:
+      HOMESERVER_URL: http://synapse:8008
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      CIRCLE_BOT_PASSWORD: ${CIRCLE_BOT_PASSWORD:-}
+    volumes:
+      - circle_backend_data:/data
+
+volumes:
+  circle_backend_data:

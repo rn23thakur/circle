@@ -5,6 +5,7 @@
 
 import 'dart:math';
 
+import 'package:fluffychat/circle/challenges/challenge_message.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/events/poll.dart';
@@ -167,6 +168,9 @@ class MessageContent extends StatelessWidget {
                 onInfoTab: onInfoTab,
                 fontSize: fontSize,
               );
+            }
+            if (event.isChallengeInvite) {
+              return ChallengeMessage(event, textColor: textColor);
             }
             var html = AppSettings.renderHtml.value && event.isRichMessage
                 ? event.formattedText

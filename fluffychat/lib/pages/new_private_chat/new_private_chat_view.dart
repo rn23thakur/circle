@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -124,97 +126,92 @@ class NewPrivateChatView extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor:
-                                  theme.colorScheme.secondaryContainer,
-                              foregroundColor:
-                                  theme.colorScheme.onSecondaryContainer,
-                              child: Icon(Icons.adaptive.share_outlined),
-                            ),
-                            title: Text(L10n.of(context).shareInviteLink),
-                            onTap: controller.inviteAction,
-                          ),
-                          ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor:
-                                  theme.colorScheme.tertiaryContainer,
-                              foregroundColor:
-                                  theme.colorScheme.onTertiaryContainer,
-                              child: const Icon(Icons.group_add_outlined),
-                            ),
-                            title: Text(L10n.of(context).createGroup),
-                            onTap: () => context.go('/rooms/newgroup'),
-                          ),
-                          ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor:
-                                  theme.colorScheme.primaryContainer,
-                              foregroundColor:
-                                  theme.colorScheme.onPrimaryContainer,
-                              child: const Icon(Icons.workspaces_outlined),
-                            ),
-                            title: Text(L10n.of(context).createNewSpace),
-                            onTap: () => context.go('/rooms/newspace'),
-                          ),
-                          if (PlatformInfos.isMobile)
-                            ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor:
-                                    theme.colorScheme.primaryFixedDim,
-                                foregroundColor:
-                                    theme.colorScheme.onPrimaryFixed,
-                                child: const Icon(
-                                  Icons.qr_code_scanner_outlined,
+                          SideBySide(
+                            left: Column(
+                              children: [
+                                ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor:
+                                        theme.colorScheme.secondaryContainer,
+                                    foregroundColor:
+                                        theme.colorScheme.onSecondaryContainer,
+                                    child: Icon(Icons.adaptive.share_outlined),
+                                  ),
+                                  title: Text(L10n.of(context).shareInviteLink),
+                                  onTap: controller.inviteAction,
                                 ),
-                              ),
-                              title: Text(L10n.of(context).scanQrCode),
-                              onTap: controller.openScannerAction,
-                            ),
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 64.0,
-                                vertical: 24.0,
-                              ),
-                              child: Material(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    AppConfig.borderRadius,
+                                ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor:
+                                        theme.colorScheme.tertiaryContainer,
+                                    foregroundColor:
+                                        theme.colorScheme.onTertiaryContainer,
+                                    child: const Icon(Icons.group_add_outlined),
                                   ),
-                                  side: BorderSide(
-                                    width: 3,
-                                    color: theme.colorScheme.primary,
-                                  ),
+                                  title: Text(L10n.of(context).createGroup),
+                                  onTap: () => context.go('/rooms/newgroup'),
                                 ),
-                                color: Colors.transparent,
-                                clipBehavior: Clip.hardEdge,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(
-                                    AppConfig.borderRadius,
-                                  ),
-                                  onTap: () =>
-                                      showQrCodeViewer(context, userId),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        maxWidth: 200,
+                                if (PlatformInfos.isMobile)
+                                  ListTile(
+                                    leading: CircleAvatar(
+                                      backgroundColor:
+                                          theme.colorScheme.primaryFixedDim,
+                                      foregroundColor:
+                                          theme.colorScheme.onPrimaryFixed,
+                                      child: const Icon(
+                                        Icons.qr_code_scanner_outlined,
                                       ),
-                                      child: PrettyQrView.data(
-                                        data: 'https://matrix.to/#/$userId',
-                                        decoration: PrettyQrDecoration(
-                                          shape: PrettyQrSmoothSymbol(
-                                            roundFactor: 1,
-                                            color: theme.colorScheme.primary,
+                                    ),
+                                    title: Text(L10n.of(context).scanQrCode),
+                                    onTap: controller.openScannerAction,
+                                  ),
+                              ],
+                            ),
+                            right: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 64.0,
+                                      vertical: 24.0,
+                                    ),
+                                    child: Material(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConfig.borderRadius,
+                                        ),
+                                        side: BorderSide(
+                                          width: 3,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                      ),
+                                      color: Colors.transparent,
+                                      clipBehavior: Clip.hardEdge,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConfig.borderRadius,
+                                        ),
+                                        onTap: () =>
+                                            showQrCodeViewer(context, userId),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(16.0),
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              maxWidth: 200,
+                                            ),
+                                            child: PrettyQrView.data(
+                                              data: 'https://matrix.to/#/$userId',
+                                              decoration: PrettyQrDecoration(
+                                                shape: PrettyQrSmoothSymbol(
+                                                  roundFactor: 1,
+                                                  color: theme.colorScheme.primary,
+                                                ),
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
                           ),
                         ],
                       )
@@ -245,7 +242,7 @@ class NewPrivateChatView extends StatelessWidget {
                           }
                           if (result == null) {
                             return const Center(
-                              child: CircularProgressIndicator.adaptive(),
+                              child: CircleLoader(),
                             );
                           }
                           if (result.isEmpty) {

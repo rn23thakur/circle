@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -33,7 +34,7 @@ class SettingsChatView extends StatelessWidget {
       body: ListTileTheme(
         iconColor: theme.textTheme.bodyLarge!.color,
         child: MaxWidthBody(
-          child: Column(
+          child: SectionColumns(
             children: [
               SettingsSwitchListTile.adaptive(
                 title: L10n.of(context).formattedMessages,
@@ -44,10 +45,6 @@ class SettingsChatView extends StatelessWidget {
                 title: L10n.of(context).hideRedactedMessages,
                 subtitle: L10n.of(context).hideRedactedMessagesBody,
                 setting: AppSettings.hideRedactedEvents,
-              ),
-              SettingsSwitchListTile.adaptive(
-                title: L10n.of(context).hideRoomsInSpaces,
-                setting: AppSettings.hideRoomsInSpaces,
               ),
               SettingsSwitchListTile.adaptive(
                 title: L10n.of(context).hideInvalidOrUnknownMessageFormats,

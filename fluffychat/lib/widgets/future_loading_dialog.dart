@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:async/async.dart';
+import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/widgets/adaptive_dialogs/adaptive_dialog_action.dart';
@@ -134,7 +135,9 @@ class LoadingDialogState<T> extends State<LoadingDialog> {
               StreamBuilder(
                 stream: widget.onProgressStream,
                 builder: (context, snapshot) =>
-                    CircularProgressIndicator.adaptive(value: snapshot.data),
+                    snapshot.data == null
+                    ? const CircleLoader()
+                    : CircularProgressIndicator.adaptive(value: snapshot.data),
               ),
               const SizedBox(width: 20),
             ],

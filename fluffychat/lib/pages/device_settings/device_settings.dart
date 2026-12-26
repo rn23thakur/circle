@@ -73,8 +73,8 @@ class DevicesSettingsController extends State<DevicesSettings> {
           cancelLabel: l10n.cancel,
           message: l10n.removeDevicesDescription,
           isDestructive: true,
-        ) ==
-        OkCancelResult.cancel) {
+        ) !=
+        OkCancelResult.ok) {
       return;
     }
     if (!mounted) return;

@@ -28,6 +28,11 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
 {
   echo "$begin"
   echo "public_baseurl: 'http://localhost:8008/'"
+  # Profiles hold personal wishlists: show them only to people who share a group
+  echo "require_auth_for_profile_requests: true"
+  echo "limit_profile_requests_to_users_who_share_rooms: true"
+  # The default (one message per 5 seconds after the first 10) holds up the bot in group battles
+  echo "rc_message: {per_second: 2, burst_count: 30}"
   if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
     cat <<YAML
 oidc_providers:

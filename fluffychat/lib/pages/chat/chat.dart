@@ -248,7 +248,7 @@ class ChatController extends State<ChatPageWithRoom>
     if (!mounted) return;
     if (success.error != null) return;
     if (room.isSpace) {
-      context.go('/rooms?spaceId=${room.id}');
+      context.go('/rooms');
       return;
     }
     await _tryLoadTimeline();
@@ -1042,7 +1042,10 @@ class ChatController extends State<ChatPageWithRoom>
       bytes = remuxOggOpus(bytes);
     }
 
-    final mimeType = lookupMimeType(fileName, headerBytes: bytes);
+    var mimeType = lookupMimeType(fileName, headerBytes: bytes);
+    // The mime package calls WebM audio, which browsers record, "audio/weba".
+    // That is not a real type, so players may refuse it.
+    if (mimeType == 'audio/weba') mimeType = 'audio/webm';
     final extension = mimeType == null ? null : extensionFromMime(mimeType);
     if (extension != null) {
       fileName =
