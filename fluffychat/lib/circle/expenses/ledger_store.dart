@@ -20,7 +20,7 @@ class LedgerStore extends ChangeNotifier {
   List<Ledger>? ledgers;
   bool failed = false;
 
-  bool _loading = false;
+  Future<void>? _loading;
   bool _stale = false;
 
   LedgerStore._(this.room) {
@@ -57,13 +57,14 @@ class LedgerStore extends ChangeNotifier {
       (a, b) => nameOf(a).toLowerCase().compareTo(nameOf(b).toLowerCase()),
     );
 
-  Future<void> load() async {
+  /// Completes once the ledgers include everything sent before this call.
+  Future<void> load() {
     // A change that arrives while loading may be missing from the answer
-    if (_loading) {
-      _stale = true;
-      return;
-    }
-    _loading = true;
+    _stale = true;
+    return _loading ??= _load();
+  }
+
+  Future<void> _load() async {
     try {
       do {
         _stale = false;
@@ -74,7 +75,7 @@ class LedgerStore extends ChangeNotifier {
       Logs().w('Unable to load expenses', e, s);
       failed = true;
     } finally {
-      _loading = false;
+      _loading = null;
       notifyListeners();
     }
   }
@@ -99,17 +100,19 @@ class LedgerStore extends ChangeNotifier {
     return events;
   }
 
-  Future<void> _send(String type, Map<String, Object?> content) async {
-    await room.client.sendMessage(
+  Future<String> _send(String type, Map<String, Object?> content) async {
+    final eventId = await room.client.sendMessage(
       room.id,
       type,
       room.client.generateUniqueTransactionId(),
       content,
     );
     await load();
+    return eventId;
   }
 
-  Future<void> start(String name, List<String> members) =>
+  /// Returns the new ledger's id.
+  Future<String> start(String name, List<String> members) =>
       _send(ledgerType, {'name': name, 'members': members, 'body': name});
 
   Future<void> addExpense(

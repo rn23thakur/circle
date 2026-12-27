@@ -68,25 +68,26 @@ class ExpenseTheme extends StatelessWidget {
 }
 
 /// A dialog on big screens, the whole screen on phones.
-Future<void> showExpenseSheet(BuildContext context, Widget sheet) => showDialog(
-  context: context,
-  barrierDismissible: false,
-  builder: (context) {
-    final content = ExpenseTheme(child: sheet);
-    if (MediaQuery.sizeOf(context).width < 600) {
-      return Dialog.fullscreen(child: SafeArea(child: content));
-    }
-    return Dialog(
-      clipBehavior: Clip.antiAlias,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-        side: BorderSide(color: Theme.of(context).dividerColor),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 680),
-        child: content,
-      ),
+Future<T?> showExpenseSheet<T>(BuildContext context, Widget sheet) =>
+    showDialog<T>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        final content = ExpenseTheme(child: sheet);
+        if (MediaQuery.sizeOf(context).width < 600) {
+          return Dialog.fullscreen(child: SafeArea(child: content));
+        }
+        return Dialog(
+          clipBehavior: Clip.antiAlias,
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(color: Theme.of(context).dividerColor),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480, maxHeight: 680),
+            child: content,
+          ),
+        );
+      },
     );
-  },
-);

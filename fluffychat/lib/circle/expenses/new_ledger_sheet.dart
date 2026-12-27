@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/circle/expenses/expense_style.dart';
+import 'package:fluffychat/circle/expenses/ledger_panel.dart';
 import 'package:fluffychat/circle/expenses/ledger_store.dart';
 import 'package:fluffychat/circle/expenses/people_picker.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -71,7 +72,7 @@ class _NewLedgerSheetState extends State<NewLedgerSheet> {
       ),
     );
     if (!mounted || result.isError) return;
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(result.result);
   }
 
   @override
@@ -159,5 +160,18 @@ class _NewLedgerSheetState extends State<NewLedgerSheet> {
   }
 }
 
-Future<void> showNewLedgerSheet(BuildContext context, Room room) =>
-    showExpenseSheet(context, NewLedgerSheet(store: LedgerStore.of(room)));
+/// Starts a ledger and goes straight on to its first expense.
+Future<void> showNewLedgerSheet(BuildContext context, Room room) async {
+  final store = LedgerStore.of(room);
+  // Outlives whatever was tapped to get here
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final ledgerId = await showExpenseSheet<String>(
+    context,
+    NewLedgerSheet(store: store),
+  );
+  final ledger = ledgerId == null ? null : store.ledger(ledgerId);
+  // Only the people in a ledger can add to it
+  if (ledger == null || !ledger.members.contains(store.me)) return;
+  if (!navigator.mounted) return;
+  await showAddExpenseSheet(navigator.context, store, ledger);
+}
