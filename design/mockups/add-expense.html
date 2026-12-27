@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circle add expense mockup</title>
+<style>
+@font-face{font-family:Outfit;font-weight:300;src:url(../../fluffychat/assets/fonts/Outfit-Light.ttf)}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../fluffychat/assets/fonts/Outfit-Regular.ttf)}
+@font-face{font-family:Outfit;font-weight:500;src:url(../../fluffychat/assets/fonts/Outfit-Medium.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{--bg:#000;--fg:#fff;--muted:#A3A3A3;--line:#3D3D3D;--surface:#1A1A1A;--error:#FF8A80;
+  --ease:cubic-bezier(.65,0,.35,1);--t:320ms;
+  font:400 18px Outfit,system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;flex-direction:column}
+body.light{--bg:#fff;--fg:#000;--muted:#6B6B6B;--line:#D9D9D9;--surface:#F2F2F2;--error:#C62828}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:none}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--muted);outline-offset:3px}
+nav{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:#3D3D3D;color:#fff;font-size:13px}
+nav button{padding:4px 10px;border-radius:12px}
+nav button[aria-pressed=true]{background:#fff;color:#000}
+main{flex:1;display:grid;place-items:center;padding:16px}
+.sheet{width:480px;max-width:100%;height:680px;border:1px solid var(--line);border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px}
+.icon{width:56px;height:56px;border-radius:28px;font-size:26px;font-weight:300}
+.icon:hover{background:var(--surface)}
+.dots{display:flex;gap:10px}
+.dots i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--muted);transition:all var(--t) var(--ease)}
+.dots i.on{box-shadow:inset 0 0 0 5px var(--fg)}
+h1{font-size:24px;font-weight:300;text-align:center;min-height:32px}
+.stage{flex:1;position:relative;min-height:0}
+.foot{padding:16px 24px 24px;text-align:center}
+.hint{color:var(--muted);font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px}
+.hint.error{color:var(--error)}
+.what:focus-visible,.money input:focus-visible,input.word:focus-visible{outline:none;border-bottom:2px solid var(--fg)}
+.link{text-decoration:underline;text-underline-offset:4px;color:var(--fg);min-height:44px}
+.primary{width:100%;height:56px;border-radius:28px;background:var(--fg);color:var(--bg);font-weight:500;transition:opacity var(--t)}
+.primary:disabled{opacity:.3;cursor:default}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease),visibility var(--t)}
+.layer.off{opacity:0;visibility:hidden;transform:translateY(16px)}
+.money{display:flex;align-items:baseline;justify-content:center;font-weight:300;font-size:64px}
+.money span{color:var(--muted);font-size:32px;margin-right:6px}
+.money input{width:5ch;text-align:left}
+.what{width:260px;height:56px;text-align:center;border-bottom:1px solid var(--line)}
+.centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;
+  font-size:32px;font-weight:300;white-space:nowrap;transition:opacity var(--t)}
+.centre small{display:block;font-size:15px;color:var(--muted)}
+.who{position:absolute;left:50%;top:50%;width:96px;margin:-44px 0 0 -48px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:transform 520ms var(--ease),opacity var(--t) var(--ease),visibility var(--t)}
+.who.off{opacity:0;visibility:hidden}
+/* Ring at rest, disc when chosen. */
+.mark{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:300;
+  box-shadow:inset 0 0 0 3px var(--line);transition:box-shadow var(--t) var(--ease),color var(--t) var(--ease),transform var(--t) var(--ease)}
+[aria-pressed=true] .mark{box-shadow:inset 0 0 0 32px var(--fg);color:var(--bg)}
+.who:hover .mark,.pick:hover .mark{transform:scale(1.06)}
+.who b{font-weight:400;font-size:15px}
+.who small{font-size:15px;color:var(--muted);height:20px}
+.rows{width:100%;padding:0 32px;max-height:100%;overflow:auto}
+.line{display:flex;align-items:center;gap:12px;height:60px;border-bottom:1px solid var(--line)}
+.line span{flex:1}
+.line input{width:110px;text-align:right;height:56px}
+.done .mark{width:120px;height:120px;font-size:48px;box-shadow:inset 0 0 0 60px var(--fg);color:var(--bg);animation:close 600ms var(--ease)}
+.done p{text-align:center;max-width:300px;color:var(--muted)}
+.done p b{display:block;color:var(--fg);font-weight:400;font-size:24px}
+@keyframes close{from{box-shadow:inset 0 0 0 8px var(--fg);color:transparent}}
+/* Sentence version */
+.say{font-size:32px;font-weight:300;line-height:1.9;text-align:center;padding:0 28px}
+.word{font-size:32px;font-weight:400;border-bottom:2px solid var(--line);padding:0 4px;line-height:1.4;transition:border-color var(--t)}
+.word[aria-expanded=true]{border-color:var(--fg)}
+input.word{border-radius:0;text-align:center}
+.tray{height:230px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;width:100%;padding:0 16px;overflow:auto}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;font-size:15px}
+/* Big groups: a searchable grid of the same rings and discs. */
+[hidden]{display:none!important}
+#big{justify-content:flex-start;gap:8px;padding-top:12px}
+.search{width:calc(100% - 48px);height:56px;flex:none;border-radius:28px;background:var(--surface);padding:0 24px}
+.about{color:var(--muted);font-size:15px}
+.grid{flex:1;min-height:0;width:100%;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:12px 4px;padding:4px 16px}
+.grid .who{position:static;width:auto;margin:0;transition:none}
+#big .rows{flex:1;min-height:0}
+.none{color:var(--muted)}
+.hint{flex-wrap:wrap;column-gap:16px}
+/* Shown inside the main expenses mockup. */
+.embed{min-height:100vh}
+.embed nav{display:none}
+.embed main{padding:0}
+.embed .sheet{width:100%;height:100vh;border:1px solid var(--line);border-radius:28px}
+@media(max-width:520px){main{padding:0}.sheet{border:0;border-radius:0;height:calc(100vh - 40px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<nav>
+  <button data-v="steps" aria-pressed="true">A · Three calm steps</button><button data-v="sentence" aria-pressed="false">B · One sentence</button>
+  <button data-n="5" aria-pressed="true">5 people</button><button data-n="8" aria-pressed="false">8 people</button><button data-n="24" aria-pressed="false">24 people</button>
+  <button id="theme">Light / Dark</button>
+</nav>
+<main><div class="sheet" id="sheet"></div></main>
+<script>
+const NAMES = ['You','Priya','Kabir','Meera','Dad','Amma','Nani','Nana','Ravi','Anika','Arjun','Dev','Isha','Rohan','Sana','Tara','Vikram','Neha','Aditya','Pooja','Rahul','Kiran','Sameer','Divya'];
+let size = 5, P = NAMES.slice(0,size);
+// Past this many people the circle gets crowded, so it becomes a grid with search.
+const big = () => P.length > 8;
+const sheet = document.getElementById('sheet');
+let variant = 'steps', s;
+const query = new URLSearchParams(location.search), embed = query.has('embed');
+if (embed) document.body.classList.add('embed', ...(query.has('light') ? ['light'] : []));
+const tell = message => parent.postMessage(message,'*');
+const reset = () => s = {step:0, amount:'', what:'', payers:new Set(['You']), among:new Set(P), exact:[false,false], values:[{},{}], open:null, done:false, q:''};
+
+// Amounts are in paise, so splits never lose money.
+const paise = v => Math.round(Number(v||0)*100) || 0;
+const total = () => paise(s.amount);
+const rs = n => '₹' + (Math.abs(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+// kind 0: who paid. kind 1: who shares it.
+const people = k => P.filter(p => (k ? s.among : s.payers).has(p));
+function amounts(k){
+  const list = people(k);
+  if (s.exact[k]) return Object.fromEntries(list.map(p=>[p,paise(s.values[k][p])]));
+  const base = Math.floor(total()/list.length);
+  return Object.fromEntries(list.map((p,i)=>[p, base + (i < total()-base*list.length ? 1 : 0)]));
+}
+function problem(k){
+  if (total()<=0) return 'Enter an amount';
+  if (!people(k).length) return k ? 'Choose at least one person' : 'Choose who paid';
+  const gap = total() - Object.values(amounts(k)).reduce((a,v)=>a+v,0);
+  return gap ? `${rs(gap)} ${gap>0?'left to assign':'too much'}` : '';
+}
+const list = v => v.length===P.length ? 'everyone' : v.length===0 ? 'no one' : v.length>2 ? `${v.length} people` : v.join(' and ');
+const lines = k => people(k).map(p=>`<label class="line" data-name="${p}"><span>${p}</span>₹<input inputmode="decimal" data-k="${k}" data-p="${p}" value="${s.values[k][p]||''}" placeholder="0"></label>`).join('');
+const topBar = dots => `<div class="top"><button class="icon" data-a="back" aria-label="Back" style="visibility:${dots && s.step?'visible':'hidden'}">‹</button><div class="dots">${dots?'<i></i><i></i><i></i>':''}</div><button class="icon" data-a="again" aria-label="Close">×</button></div>`;
+const money = () => `<span>₹</span><input inputmode="decimal" data-f="amount" value="${s.amount}" placeholder="0" aria-label="Amount">`;
+const fit = i => i.style.width = Math.max(1, i.value.length || i.placeholder.length) + 0.3 + 'ch';
+
+function done(){
+  if (embed) tell({type:'save', what:s.what||'Expense', paid:amounts(0), split:amounts(1)});
+  const share = amounts(1), others = people(1).filter(p=>p!=='You');
+  sheet.innerHTML = `${topBar(false)}<div class="stage"><div class="layer done"><div class="mark">✓</div><p><b>${rs(total())} added</b>${s.what||'Expense'}, paid by ${list(people(0)).replace('You','you')}, split between ${list(others.length===P.length-1&&share.You!==undefined?P:people(1))}.</p></div></div>
+    <div class="foot"><button class="primary" data-a="again">Back to chat</button></div>`;
+}
+
+// Version A: built once, then only updated, so that things move instead of jumping.
+const person = p => `<button class="who${big()?'':' off'}" data-p="${p}" data-name="${p}"><span class="mark">${p[0]}</span><b>${p}</b><small></small></button>`;
+function buildSteps(){
+  const choose = big()
+    ? `<div class="layer off" id="big"><input class="search" type="search" placeholder="Search ${P.length} people" aria-label="Search people" value="${s.q}">
+        <div class="about"></div><div class="grid">${P.map(person).join('')}</div><div class="rows"></div><p class="none" hidden>No one by that name</p></div>`
+    : `<div class="centre"></div>${P.map(person).join('')}<div class="layer off" id="exact"><div class="rows"></div></div>`;
+  sheet.innerHTML = `${topBar(true)}<h1></h1><div class="stage">
+    <div class="layer" id="first"><div class="money">${money()}</div><input class="what" data-f="what" value="${s.what}" placeholder="What was it for?"></div>
+    ${choose}</div>
+    <div class="foot"><div class="hint"></div><button class="primary" data-a="next"></button></div>`;
+  fit(sheet.querySelector('[data-f=amount]'));
+  update();
+}
+function update(){
+  const k = s.step-1, exact = s.step>0 && s.exact[k];
+  sheet.querySelector('h1').textContent = ['How much?','Who paid?','Who shares it?'][s.step];
+  sheet.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on', i<=s.step));
+  sheet.querySelector('[data-a=back]').style.visibility = s.step ? 'visible' : 'hidden';
+  sheet.querySelector('#first').classList.toggle('off', s.step>0);
+  if (big()){
+    sheet.querySelector('#big').classList.toggle('off', !s.step);
+    sheet.querySelector('.about').textContent = `${rs(total())} · ${s.what||'Expense'}`;
+    sheet.querySelector('.grid').hidden = exact;
+    sheet.querySelector('.rows').hidden = !exact;
+  } else {
+    sheet.querySelector('#exact').classList.toggle('off', !exact);
+    const centre = sheet.querySelector('.centre');
+    centre.style.opacity = s.step && !exact ? 1 : 0;
+    centre.innerHTML = `${rs(total())}<small>${s.what||'Expense'}</small>`;
+  }
+  const share = s.step && people(k).length ? amounts(k) : {};
+  sheet.querySelectorAll('.who').forEach((el,i)=>{
+    const p = el.dataset.p, on = s.step>0 && (k?s.among:s.payers).has(p);
+    if (!big()){
+      const angle = -Math.PI/2 + i*2*Math.PI/P.length;
+      el.classList.toggle('off', !s.step || exact);
+      el.style.transform = s.step && !exact ? `translate(${Math.cos(angle)*150}px,${Math.sin(angle)*150}px)` : 'translate(0,0) scale(.4)';
+    }
+    el.setAttribute('aria-pressed', on);
+    el.querySelector('small').textContent = on && (k || people(0).length>1) ? rs(share[p]||0) : '';
+  });
+  if (exact) sheet.querySelector('.rows').innerHTML = lines(k);
+  if (big()) filter();
+  sheet.querySelector('.foot .primary').textContent = s.step<2 ? 'Continue' : 'Add expense';
+  status();
+}
+// Only hides people, so choices and typed amounts survive a search.
+function filter(){
+  const q = s.q.trim().toLowerCase();
+  let found = 0;
+  sheet.querySelectorAll('#big [data-name]').forEach(el=>{
+    el.hidden = !el.dataset.name.toLowerCase().includes(q);
+    if (!el.hidden) found++;
+  });
+  sheet.querySelector('.none').hidden = found>0;
+}
+function status(){
+  const k = s.step-1, hint = sheet.querySelector('.hint');
+  const error = s.step ? problem(k) : total()>0 ? '' : 'Enter an amount';
+  const toggle = s.step && (k || people(0).length>1) ? `<button class="link" data-a="exact">${s.exact[k]?'Split equally':'Set exact amounts'}</button>` : '';
+  const chosen = s.step ? `${people(k).length} of ${P.length} chosen` : '';
+  const words = !s.step ? '' : error || (s.exact[k] ? 'All assigned' : big() ? chosen : k ? 'Tap to leave someone out' : 'Tap everyone who paid');
+  const all = big() && k===1 && !s.exact[1] ? `<button class="link" data-a="all">${s.among.size===P.length?'Clear all':'Choose all'}</button>` : '';
+  hint.className = 'hint' + (s.step && error ? ' error' : '');
+  hint.innerHTML = `<span>${words}</span>${all}${toggle}`;
+  sheet.querySelector('.foot .primary').disabled = !!error;
+}
+
+// Version B: the whole expense reads as one sentence. Tap a word to change it.
+function sentence(){
+  const word = (key,text) => `<button class="word" data-open="${key}" aria-expanded="${s.open===key}">${text}</button>`;
+  const k = s.open==='payers' ? 0 : 1;
+  const tray = !s.open ? '' : s.open==='how'
+    ? `<div class="rows">${lines(1)}</div><button class="link" data-a="equal">Split equally</button>`
+    : P.map(p=>`<button class="pick" data-p="${p}" aria-pressed="${(k?s.among:s.payers).has(p)}"><span class="mark">${p[0]}</span>${p}</button>`).join('')
+      + (!k && people(0).length>1 ? `<div class="rows">${lines(0)}</div>` : '');
+  sheet.innerHTML = `${topBar(false)}<div class="stage"><div class="layer">
+    <p class="say">${word('payers', list(people(0)))} paid ₹<input class="word" inputmode="decimal" data-f="amount" value="${s.amount}" placeholder="0" aria-label="Amount"><br>for <input class="word" data-f="what" value="${s.what}" placeholder="what?" aria-label="What for"><br>split ${word('how', s.exact[1]?'unequally':'equally')} between ${word('among', list(people(1)))}.</p>
+    <div class="tray">${tray}</div></div></div>
+    <div class="foot"><div class="hint"></div><button class="primary" data-a="save">Add expense</button></div>`;
+  sheet.querySelectorAll('input.word').forEach(fit);
+  sentenceStatus();
+}
+function sentenceStatus(){
+  const error = problem(0) || problem(1), hint = sheet.querySelector('.hint');
+  hint.className = 'hint' + (error && total()>0 ? ' error' : '');
+  hint.textContent = (problem(0) && total()>0 && people(0).length>1 ? 'Who paid: ' : '') + (error || (s.exact[1] ? 'All assigned' : `${rs(total()/people(1).length)} each`));
+  sheet.querySelector('.foot .primary').disabled = !!error;
+}
+
+const draw = () => s.done ? done() : variant==='steps' ? buildSteps() : sentence();
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (t.id==='theme') return document.body.classList.toggle('light');
+  if (d.n){ size = +d.n; P = NAMES.slice(0, variant==='steps' ? size : 5); document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed', b===t)); reset(); return draw(); }
+  if (d.v){ P = NAMES.slice(0, d.v==='steps' ? size : 5); variant = d.v; document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed', b===t)); reset(); return draw(); }
+  if (d.a==='again'){ if (embed) return tell({type:'close'}); reset(); return draw(); }
+  if (d.open){
+    s.open = s.open===d.open ? null : d.open;
+    if (d.open==='how') s.exact[1] = !!s.open || s.exact[1];
+    return sentence();
+  }
+  if (d.p){
+    const k = variant==='steps' ? s.step-1 : s.open==='payers' ? 0 : 1, set = k ? s.among : s.payers;
+    set.has(d.p) ? set.delete(d.p) : set.add(d.p);
+    if (!k && set.size<2) s.exact[0] = false;
+    if (variant==='sentence' && !k && set.size>1) s.exact[0] = true;
+  }
+  if (d.a==='back' || d.a==='next'){ s.q = ''; const box = sheet.querySelector('.search'); if (box) box.value = ''; }
+  if (d.a==='all') s.among = new Set(s.among.size===P.length ? [] : P);
+  if (d.a==='back') s.step--;
+  if (d.a==='next'){ if (s.step<2) s.step++; else { s.done = true; return done(); } }
+  if (d.a==='save'){ s.done = true; return done(); }
+  if (d.a==='exact'){ const k = s.step-1; s.exact[k] = !s.exact[k]; }
+  if (d.a==='equal'){ s.exact[1] = false; s.open = null; }
+  variant==='steps' ? update() : sentence();
+});
+document.addEventListener('input', e => {
+  if (e.target.matches('.search')){ s.q = e.target.value; return filter(); }
+  const d = e.target.dataset;
+  if (d.f) s[d.f] = e.target.value;
+  else if (d.p) s.values[+d.k][d.p] = e.target.value;
+  if (e.target.matches('.money input, input.word')) fit(e.target);
+  variant==='steps' ? status() : sentenceStatus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && e.target.matches('.search')){
+    // Enter picks the person when the search has narrowed to one.
+    const hits = [...sheet.querySelectorAll('.grid .who')].filter(el=>!el.hidden);
+    if (s.q && hits.length===1 && !s.exact[s.step-1]){ hits[0].click(); s.q = e.target.value = ''; filter(); }
+  }
+  else if (e.key==='Enter' && e.target.matches('input')){ const b = sheet.querySelector('.foot .primary'); if (!b.disabled) b.click(); }
+});
+reset(); draw();
+</script>
+</html>

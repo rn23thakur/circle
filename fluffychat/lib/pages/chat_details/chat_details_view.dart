@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/expenses/ledger_store.dart';
+import 'package:fluffychat/circle/expenses/ledger_tiles.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_details/chat_details.dart';
@@ -115,9 +117,7 @@ class ChatDetailsView extends StatelessWidget {
                     child: Stack(
                       children: [
                         Hero(
-                          tag:
-                              controller.widget.embeddedCloseButton !=
-                                  null
+                          tag: controller.widget.embeddedCloseButton != null
                               ? 'embedded_content_banner'
                               : 'content_banner',
                           child: Avatar(
@@ -128,43 +128,30 @@ class ChatDetailsView extends StatelessWidget {
                             onTap: roomAvatar != null
                                 ? () => showDialog(
                                     context: context,
-                                    builder: (_) =>
-                                        MxcImageViewer(roomAvatar),
+                                    builder: (_) => MxcImageViewer(roomAvatar),
                                   )
                                 : null,
                           ),
                         ),
                         if (!room.isDirectChat &&
-                            room.canChangeStateEvent(
-                              EventTypes.RoomAvatar,
-                            ))
+                            room.canChangeStateEvent(EventTypes.RoomAvatar))
                           Positioned(
                             bottom: 0,
                             right: 0,
                             child: avatarActions.length == 1
                                 ? IconButton(
                                     style: avatarButtonStyle,
-                                    tooltip: L10n.of(
-                                      context,
-                                    ).editRoomAvatar,
-                                    onPressed: () =>
-                                        controller.setAvatarAction(
-                                          avatarActions.single,
-                                        ),
-                                    icon: const Icon(
-                                      Icons.camera_alt_outlined,
+                                    tooltip: L10n.of(context).editRoomAvatar,
+                                    onPressed: () => controller.setAvatarAction(
+                                      avatarActions.single,
                                     ),
+                                    icon: const Icon(Icons.camera_alt_outlined),
                                   )
                                 : PopupMenuButton<AvatarAction>(
                                     style: avatarButtonStyle,
-                                    tooltip: L10n.of(
-                                      context,
-                                    ).editRoomAvatar,
-                                    onSelected:
-                                        controller.setAvatarAction,
-                                    icon: const Icon(
-                                      Icons.camera_alt_outlined,
-                                    ),
+                                    tooltip: L10n.of(context).editRoomAvatar,
+                                    onSelected: controller.setAvatarAction,
+                                    icon: const Icon(Icons.camera_alt_outlined),
                                     itemBuilder: (context) => [
                                       for (final action in avatarActions)
                                         PopupMenuItem(
@@ -175,24 +162,22 @@ class ChatDetailsView extends StatelessWidget {
                                             children: [
                                               Icon(switch (action) {
                                                 AvatarAction.camera =>
-                                                  Icons
-                                                      .camera_alt_outlined,
+                                                  Icons.camera_alt_outlined,
                                                 AvatarAction.file =>
                                                   Icons.photo_outlined,
                                                 AvatarAction.remove =>
                                                   Icons.delete_outlined,
                                               }),
                                               Text(switch (action) {
-                                                AvatarAction.camera =>
-                                                  L10n.of(
-                                                    context,
-                                                  ).openCamera,
-                                                AvatarAction.file =>
-                                                  L10n.of(
-                                                    context,
-                                                  ).openGallery,
-                                                AvatarAction.remove =>
-                                                  L10n.of(context).delete,
+                                                AvatarAction.camera => L10n.of(
+                                                  context,
+                                                ).openCamera,
+                                                AvatarAction.file => L10n.of(
+                                                  context,
+                                                ).openGallery,
+                                                AvatarAction.remove => L10n.of(
+                                                  context,
+                                                ).delete,
                                               }),
                                             ],
                                           ),
@@ -209,24 +194,19 @@ class ChatDetailsView extends StatelessWidget {
                       child: TextButton.icon(
                         onPressed:
                             room.isDirectChat ||
-                                !room.canChangeStateEvent(
-                                  EventTypes.RoomName,
-                                )
+                                !room.canChangeStateEvent(EventTypes.RoomName)
                             ? null
                             : controller.setDisplaynameAction,
                         icon:
                             room.isDirectChat ||
-                                !room.canChangeStateEvent(
-                                  EventTypes.RoomName,
-                                )
+                                !room.canChangeStateEvent(EventTypes.RoomName)
                             ? null
                             : Icon(Icons.edit_outlined, size: 16),
 
                         style: TextButton.styleFrom(
                           foregroundColor: theme.colorScheme.onSurface,
                           iconColor: theme.colorScheme.onSurface,
-                          disabledForegroundColor:
-                              theme.colorScheme.onSurface,
+                          disabledForegroundColor: theme.colorScheme.onSurface,
                         ),
                         label: Row(
                           mainAxisSize: .min,
@@ -235,9 +215,7 @@ class ChatDetailsView extends StatelessWidget {
                             if (room.allUsersVerified)
                               Icon(
                                 Icons.verified,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.primary,
+                                color: Theme.of(context).colorScheme.primary,
                                 size: 18,
                               ),
                             Text(
@@ -274,9 +252,8 @@ class ChatDetailsView extends StatelessWidget {
                           icon: Icons.search,
                         ),
                         _MainChatDetailsButton(
-                          onPressed: () => context.push(
-                            '/rooms/${room.id}/details/emotes',
-                          ),
+                          onPressed: () =>
+                              context.push('/rooms/${room.id}/details/emotes'),
                           label: L10n.of(context).stickers,
                           icon: Icons.emoji_emotions_outlined,
                         ),
@@ -295,9 +272,8 @@ class ChatDetailsView extends StatelessWidget {
                           _MainChatDetailsButton(
                             onPressed: () => showFutureLoadingDialog(
                               context: context,
-                              future: () => room.setPushRuleState(
-                                PushRuleState.notify,
-                              ),
+                              future: () =>
+                                  room.setPushRuleState(PushRuleState.notify),
                             ),
                             label: L10n.of(context).unmuteChat,
                             icon: Icons.notifications_off_outlined,
@@ -316,21 +292,16 @@ class ChatDetailsView extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      trailing:
-                          room.canChangeStateEvent(EventTypes.RoomTopic)
+                      trailing: room.canChangeStateEvent(EventTypes.RoomTopic)
                           ? IconButton(
                               onPressed: controller.setTopicAction,
-                              tooltip: L10n.of(
-                                context,
-                              ).setChatDescription,
+                              tooltip: L10n.of(context).setChatDescription,
                               icon: const Icon(Icons.edit_outlined),
                             )
                           : null,
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: SelectableLinkify(
                         text: room.topic.isEmpty
                             ? L10n.of(context).noChatDescriptionYet
@@ -349,8 +320,7 @@ class ChatDetailsView extends StatelessWidget {
                               ? FontStyle.italic
                               : FontStyle.normal,
                           color: theme.textTheme.bodyMedium!.color,
-                          decorationColor:
-                              theme.textTheme.bodyMedium!.color,
+                          decorationColor: theme.textTheme.bodyMedium!.color,
                         ),
                         onOpen: (url) =>
                             UrlLauncher(context, url.url).launchUrl(),
@@ -359,71 +329,80 @@ class ChatDetailsView extends StatelessWidget {
                     const SizedBox(height: 16),
                   ],
                   Divider(color: theme.dividerColor),
-                  ListTile(
-                    title: Text(L10n.of(context).wishlist),
-                    subtitle: Text(L10n.of(context).wishlistDescription),
-                    leading: CircleAvatar(
-                      backgroundColor: theme.colorScheme.surfaceContainer,
-                      foregroundColor: iconColor,
-                      child: const Icon(Icons.card_giftcard_outlined),
-                    ),
-                    trailing: const Icon(Icons.chevron_right_outlined),
-                    onTap: () => context.push(
-                      directChatMatrixID == null
-                          ? '/rooms/wishlists/${room.id}'
-                          : '/rooms/wishlists/${room.id}/$directChatMatrixID',
-                    ),
-                  ),
-                  if (!room.isDirectChat) ...[
-                    ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainer,
-                        foregroundColor: iconColor,
-                        child: const Icon(
-                          Icons.admin_panel_settings_outlined,
+                  _Section(
+                    title: L10n.of(context).together,
+                    initiallyExpanded: true,
+                    children: [
+                      if (LedgerStore.isSupported(room)) LedgerTiles(room),
+                      ListTile(
+                        title: Text(L10n.of(context).wishlist),
+                        subtitle: Text(L10n.of(context).wishlistDescription),
+                        leading: CircleAvatar(
+                          backgroundColor: theme.colorScheme.surfaceContainer,
+                          foregroundColor: iconColor,
+                          child: const Icon(Icons.card_giftcard_outlined),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_outlined),
+                        onTap: () => context.push(
+                          directChatMatrixID == null
+                              ? '/rooms/wishlists/${room.id}'
+                              : '/rooms/wishlists/${room.id}/$directChatMatrixID',
                         ),
                       ),
-                      title: Text(L10n.of(context).accessAndVisibility),
-                      subtitle: Text(
-                        L10n.of(context).accessAndVisibilityDescription,
-                      ),
-                      onTap: () => context.push(
-                        '/rooms/${room.id}/details/access',
-                      ),
-                      trailing: const Icon(Icons.chevron_right_outlined),
-                    ),
-                    ListTile(
-                      title: Text(L10n.of(context).chatPermissions),
-                      subtitle: Text(
-                        L10n.of(context).whoCanPerformWhichAction,
-                      ),
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainer,
-                        foregroundColor: iconColor,
-                        child: const Icon(Icons.tune_outlined),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_outlined),
-                      onTap: () => context.push(
-                        '/rooms/${room.id}/details/permissions',
-                      ),
+                      if (room.supportsRelationships)
+                        ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: theme.colorScheme.surfaceContainer,
+                            foregroundColor: iconColor,
+                            child: const Icon(Icons.account_tree_outlined),
+                          ),
+                          title: Text(L10n.of(context).relationshipTree),
+                          trailing: const Icon(Icons.chevron_right_outlined),
+                          onTap: () => context.push(
+                            '/rooms/${room.id}/details/relationships',
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!room.isDirectChat) ...[
+                    Divider(color: theme.dividerColor),
+                    _Section(
+                      title: L10n.of(context).settings,
+                      children: [
+                        ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: theme.colorScheme.surfaceContainer,
+                            foregroundColor: iconColor,
+                            child: const Icon(
+                              Icons.admin_panel_settings_outlined,
+                            ),
+                          ),
+                          title: Text(L10n.of(context).accessAndVisibility),
+                          subtitle: Text(
+                            L10n.of(context).accessAndVisibilityDescription,
+                          ),
+                          onTap: () =>
+                              context.push('/rooms/${room.id}/details/access'),
+                          trailing: const Icon(Icons.chevron_right_outlined),
+                        ),
+                        ListTile(
+                          title: Text(L10n.of(context).chatPermissions),
+                          subtitle: Text(
+                            L10n.of(context).whoCanPerformWhichAction,
+                          ),
+                          leading: CircleAvatar(
+                            backgroundColor: theme.colorScheme.surfaceContainer,
+                            foregroundColor: iconColor,
+                            child: const Icon(Icons.tune_outlined),
+                          ),
+                          trailing: const Icon(Icons.chevron_right_outlined),
+                          onTap: () => context.push(
+                            '/rooms/${room.id}/details/permissions',
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                  if (room.supportsRelationships)
-                    ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainer,
-                        foregroundColor: iconColor,
-                        child: const Icon(Icons.account_tree_outlined),
-                      ),
-                      title: Text(L10n.of(context).relationshipTree),
-                      trailing: const Icon(Icons.chevron_right_outlined),
-                      onTap: () => context.push(
-                        '/rooms/${room.id}/details/relationships',
-                      ),
-                    ),
                 ],
               ),
               members: Column(
@@ -431,9 +410,7 @@ class ChatDetailsView extends StatelessWidget {
                 children: [
                   ListTile(
                     title: Text(
-                      L10n.of(
-                        context,
-                      ).countParticipants(actualMembersCount),
+                      L10n.of(context).countParticipants(actualMembersCount),
                       style: TextStyle(
                         color: theme.colorScheme.secondary,
                         fontWeight: FontWeight.bold,
@@ -451,16 +428,16 @@ class ChatDetailsView extends StatelessWidget {
                   for (final member in members) ParticipantListItem(member),
                   if (canRequestMoreMembers)
                     ListTile(
-                    title: Text(
-                      L10n.of(context).loadCountMoreParticipants(
-                        (actualMembersCount - members.length),
+                      title: Text(
+                        L10n.of(context).loadCountMoreParticipants(
+                          (actualMembersCount - members.length),
+                        ),
                       ),
+                      onTap: () => context.push(
+                        '/rooms/${controller.roomId!}/details/members',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_outlined),
                     ),
-                    onTap: () => context.push(
-                      '/rooms/${controller.roomId!}/details/members',
-                    ),
-                    trailing: const Icon(Icons.chevron_right_outlined),
-                  ),
                 ],
               ),
             ),
@@ -469,6 +446,35 @@ class ChatDetailsView extends StatelessWidget {
       },
     );
   }
+}
+
+/// A part of the chat details that opens and closes.
+class _Section extends StatelessWidget {
+  final String title;
+  final bool initiallyExpanded;
+  final List<Widget> children;
+
+  const _Section({
+    required this.title,
+    required this.children,
+    this.initiallyExpanded = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    key: PageStorageKey(title),
+    initiallyExpanded: initiallyExpanded,
+    shape: const Border(),
+    collapsedShape: const Border(),
+    title: Text(
+      title,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.secondary,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    children: children,
+  );
 }
 
 /// Puts the members next to the chat info when there is enough space.

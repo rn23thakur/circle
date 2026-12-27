@@ -10,6 +10,7 @@ import 'package:collection/collection.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:fluffychat/circle/expenses/new_ledger_sheet.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -1586,6 +1587,9 @@ class ChatController extends State<ChatPageWithRoom>
           builder: (context) => StartPollBottomSheet(room: room),
         );
         return;
+      case AddPopupMenuActions.expenses:
+        showNewLedgerSheet(context, room);
+        return;
       case AddPopupMenuActions.photoCamera:
         openCameraAction();
         return;
@@ -1798,6 +1802,7 @@ class ChatController extends State<ChatPageWithRoom>
 }
 
 enum AddPopupMenuActions {
+  expenses,
   image,
   video,
   file,

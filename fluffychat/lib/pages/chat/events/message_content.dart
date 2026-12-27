@@ -6,6 +6,8 @@
 import 'dart:math';
 
 import 'package:fluffychat/circle/challenges/challenge_message.dart';
+import 'package:fluffychat/circle/expenses/ledger.dart';
+import 'package:fluffychat/circle/expenses/ledger_card.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat/events/poll.dart';
@@ -207,6 +209,16 @@ class MessageContent extends StatelessWidget {
               ),
             );
         }
+      case ledgerType:
+        if (event.redacted) {
+          return RedactionWidget(
+            event: event,
+            buttonTextColor: buttonTextColor,
+            onInfoTab: onInfoTab,
+            fontSize: fontSize,
+          );
+        }
+        return LedgerCard(event);
       case PollEventContent.startType:
         if (event.redacted) {
           return RedactionWidget(

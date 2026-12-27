@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circle shared expenses mockup</title>
+<style>
+@font-face{font-family:Outfit;font-weight:300;src:url(../../fluffychat/assets/fonts/Outfit-Light.ttf)}
+@font-face{font-family:Outfit;font-weight:400;src:url(../../fluffychat/assets/fonts/Outfit-Regular.ttf)}
+@font-face{font-family:Outfit;font-weight:500;src:url(../../fluffychat/assets/fonts/Outfit-Medium.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{--bg:#000;--fg:#fff;--muted:#A3A3A3;--line:#3D3D3D;--surface:#1A1A1A;--owe:#FF8A80;--get:#81C995;
+  font:400 15px Outfit,system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column}
+body.light{--bg:#fff;--fg:#000;--muted:#6B6B6B;--line:#D9D9D9;--surface:#F2F2F2;--owe:#C62828;--get:#1B7F3B}
+button,input,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+nav{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:#3D3D3D;color:#fff;font-size:13px;align-items:center}
+nav button{padding:4px 10px;border-radius:12px}
+nav button[aria-pressed=true]{background:#fff;color:#000}
+#app{flex:1;min-height:0;display:flex;position:relative}
+.rail{width:64px;border-right:1px solid var(--line);flex:none}
+.list{width:280px;border-right:1px solid var(--line);flex:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.panel{width:400px;border-left:1px solid var(--line);flex:none;display:flex;flex-direction:column;min-height:0}
+.scroll{overflow:auto;flex:1;min-height:0}
+header{height:72px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;font-size:18px;font-weight:500;border-bottom:1px solid var(--line)}
+header small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.sp,.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 20px;width:100%;text-align:left}
+button.row:hover,.row.on{background:var(--surface)}
+.row small{display:block;color:var(--muted);font-size:13px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--surface);display:inline-grid;place-items:center;flex:none;font-weight:500}
+.av.s{width:28px;height:28px;font-size:13px}
+.msgs{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:16px 24px}
+.pill{align-self:center;background:#ffffffb0;color:#222;border-radius:14px;padding:3px 12px;font-weight:500;font-size:13px}
+.bubble{background:var(--surface);border-radius:20px;padding:10px 16px;align-self:flex-start;max-width:420px}
+.input{margin:0 24px 20px;background:var(--surface);border-radius:28px;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;color:var(--muted);flex:none}
+.plus{width:30px;height:30px;border-radius:50%;border:2px solid var(--fg);color:var(--fg);display:grid;place-items:center;font-size:20px}
+.menu{position:absolute;bottom:84px;left:370px;background:var(--surface);border-radius:16px;padding:8px 0;width:230px;box-shadow:0 8px 32px #000c}
+.menu .row{padding:8px 16px}
+.menu .av{background:var(--fg);color:var(--bg);width:36px;height:36px}
+.menu hr,hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.card{background:var(--surface);border-radius:20px;padding:16px;width:340px;align-self:flex-end}
+.card h3{font-size:18px;font-weight:500}
+.big{font-size:28px;font-weight:300;margin:10px 0 0}
+.owe{color:var(--owe)}.get{color:var(--get)}.muted{color:var(--muted)}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{height:40px;border-radius:20px;padding:0 18px;font-weight:500;border:1px solid var(--line);white-space:nowrap}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btns .btn{flex:1}
+.banner{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.scrim{position:absolute;inset:0;background:#000a;display:grid;place-items:center;z-index:3}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:24px;width:460px;max-width:95vw;max-height:95%;overflow:auto}
+.sheet h2{font-size:22px;font-weight:500;margin-bottom:16px}
+.field{display:block;margin-top:14px;color:var(--muted);font-size:13px}
+.field input,.field select{display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 16px;margin-top:4px;color:var(--fg);font-size:15px;background:var(--bg);cursor:text}
+.field input.amount{height:60px;font-size:30px;font-weight:300}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:18px;padding:6px 14px}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.note{font-size:13px;margin-top:10px}
+.adder{width:480px;max-width:95%;height:680px;max-height:95%;border:0;border-radius:28px;background:var(--bg)}
+.tabs{display:flex;gap:8px;padding:12px 20px;flex:none}
+.head{padding:14px 20px 4px;font-weight:500;color:var(--muted);font-size:13px}
+.pay{margin:8px 16px;background:var(--surface);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.pay .btn{height:34px;padding:0 14px}
+.detail{padding:0 20px 8px 72px;font-size:13px;color:var(--muted)}
+.foot{padding:12px 16px;border-top:1px solid var(--line);flex:none}
+.foot .btn{width:100%}
+.circle{display:flex;justify-content:center;padding:20px 0 8px}
+.circle .av{width:96px;height:96px;font-size:40px}
+.quick{display:flex;gap:12px;justify-content:center;padding:8px 0 16px}
+.quick span{background:var(--surface);border-radius:20px;padding:12px 0;width:90px;text-align:center}
+.sec{border-top:1px solid var(--line)}
+.sec>button{display:flex;width:100%;padding:14px 20px;font-weight:500;text-align:left;align-items:center;gap:8px}
+.sec>button small{color:var(--muted);font-weight:400}
+.back{font-size:22px}
+@media(max-width:1100px){.list,.rail{display:none}.menu{left:24px}}
+@media(max-width:800px){.panel{width:100%;border:0}.panel~*,#app:has(.panel) .main{display:none}}
+</style>
+<nav id="nav"></nav>
+<div id="app"></div>
+<script>
+const P = ['You','Priya','Kabir','Meera','Dad'];
+const SCREENS = {menu:'1 Attach menu',new:'2 Start ledger',chat:'3 Card in chat',add:'4 Add expense',balances:'5 Balances',expenses:'6 Expenses',details:'7 Chat details'};
+const app = document.getElementById('app'), nav = document.getElementById('nav');
+// Amounts are in paise, so splits never lose money.
+const expenses = [
+  {what:'Villa, 2 nights', paid:{Dad:1800000}, split:equal(1800000,P)},
+  {what:'Flights', paid:{You:2000000}, split:equal(2000000,P)},
+  {what:'Dinner at the shack', paid:{Priya:300000,Kabir:120000}, split:equal(420000,P)},
+  {what:'Scooter rent', paid:{Kabir:240000}, split:equal(240000,['You','Kabir','Meera'])},
+];
+const settled = [];
+let screen = 'menu', banner = true, open = {group:true, settings:false}, who = null, from = 'chat';
+
+function equal(total, people){
+  const base = Math.floor(total/people.length);
+  return Object.fromEntries(people.map((p,i)=>[p, base + (i < total - base*people.length ? 1 : 0)]));
+}
+// Positive: is owed money. Negative: owes money.
+function balances(){
+  const b = Object.fromEntries(P.map(p=>[p,0]));
+  for (const e of expenses){ for (const p in e.paid) b[p]+=e.paid[p]; for (const p in e.split) b[p]-=e.split[p]; }
+  for (const s of settled){ b[s.from]+=s.amount; b[s.to]-=s.amount; }
+  return b;
+}
+// Fewest payments: cut the people into as many groups as possible that each sum to zero.
+// A group of k people then settles in k-1 payments.
+function settleUp(b){
+  const ids = P.filter(p=>b[p]!==0), full = (1<<ids.length)-1;
+  const sum = [0], best = [0], pick = [0];
+  for (let m=1;m<=full;m++){
+    const low = m & -m;
+    sum[m] = sum[m^low] + b[ids[31-Math.clz32(low)]];
+    best[m] = -1;
+    for (let i=0;i<ids.length;i++) if (m>>i&1 && best[m^(1<<i)]>best[m]){ best[m]=best[m^(1<<i)]; pick[m]=i; }
+    if (sum[m]===0) best[m]++;
+  }
+  const groups=[]; let m=full, g=[];
+  while (m){ g.push(ids[pick[m]]); m^=1<<pick[m]; if (sum[m]===0){ groups.push(g); g=[]; } }
+  const pays=[];
+  for (const group of groups){
+    const left = Object.fromEntries(group.map(p=>[p,b[p]]));
+    for (;;){
+      const from = group.find(p=>left[p]<0), to = group.find(p=>left[p]>0);
+      if (!from) break;
+      const amount = Math.min(-left[from], left[to]);
+      left[from]+=amount; left[to]-=amount; pays.push({from,to,amount});
+    }
+  }
+  return pays.sort((x,y)=>(y.from==='You'||y.to==='You')-(x.from==='You'||x.to==='You'));
+}
+
+const rs = n => '₹' + (Math.abs(n)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const av = (n,c='') => `<span class="av ${c}">${n[0]}</span>`;
+const total = () => expenses.reduce((t,e)=>t+Object.values(e.paid).reduce((a,v)=>a+v,0),0);
+const mine = () => { const n = balances().You; return n<0?['owe',`You owe ${rs(n)}`]:n>0?['get',`You get back ${rs(n)}`]:['muted','You are settled up']; };
+const row = (icon,title,sub='',attrs='',end='') => `<button class="row" ${attrs}>${icon}<span class="grow">${title}<small>${sub}</small></span>${end}</button>`;
+const icon = c => `<span class="av">${c}</span>`;
+
+function chat(){
+  const [cls,text] = mine();
+  const started = !['menu','new'].includes(screen);
+  return `<div class="main"><header data-go="details">${av('G')}<span class="grow">Goa trip<small>5 participants</small></span>✆&nbsp;&nbsp;⋯</header>
+  ${started && banner ? `<button class="banner" data-go="balances"><span>₹</span><span class="grow">Goa expenses · <span class="${cls}">${text}</span></span><span class="muted">View ›</span></button>`:''}
+  <div class="msgs"><span class="pill">Today</span><div class="bubble">Who is keeping track of the money? 😅</div>
+  ${started ? `<div class="card"><h3>₹ Goa expenses</h3><div class="muted">${expenses.length} expenses · ${rs(total())} spent</div>
+    <div class="big ${cls}">${text}</div><div class="btns"><button class="btn primary" data-go="add">Add expense</button><button class="btn" data-go="balances">Balances</button></div></div>`:''}
+  </div><div class="input"><button class="plus" data-go="menu">+</button>☺<span>Write a message…</span></div></div>`;
+}
+const menu = () => `<div class="menu">${row(icon('▥'),'Start poll')}${row(icon('₹'),'Split expenses','','data-go="new"')}<hr>${row(icon('▶'),'Send video')}${row(icon('▣'),'Send image')}${row(icon('📎'),'Send file')}</div>`;
+
+const newLedger = () => `<div class="scrim"><div class="sheet"><h2>Split expenses</h2>
+  <label class="field">Name<input value="Goa expenses"></label>
+  <div class="field">Who is in</div><div class="chips">${P.map(p=>`<button class="chip" aria-pressed="true" data-toggle>${p}</button>`).join('')}</div>
+  <p class="note muted">Anyone in this list can add expenses. A card is posted in the chat.</p>
+  <div class="btns"><button class="btn" data-go="menu">Cancel</button><button class="btn primary" data-go="chat">Start</button></div></div></div>`;
+
+// The add expense flow lives in add-expense.html, so there is only one copy of it.
+const addSheet = () => `<div class="scrim"><iframe class="adder" title="Add expense" src="add-expense.html?embed${document.body.classList.contains('light')?'&light':''}"></iframe></div>`;
+function ledger(){
+  const b = balances(), pays = settleUp(b);
+  const body = screen==='balances' ? `
+    <div class="head">${pays.length ? `SETTLE UP IN ${pays.length} PAYMENT${pays.length>1?'S':''}`:'ALL SETTLED UP'}</div>
+    ${pays.map((s,i)=>`<div class="pay">${av(s.from,'s')}<span class="grow">${s.from} → ${s.to}<br><b>${rs(s.amount)}</b></span><button class="btn" data-paid="${i}">Mark paid</button></div>`).join('')}
+    <div class="head">EVERYONE (tap for details)</div>
+    ${P.map(p=>row(av(p),p,b[p]<0?'owes':b[p]>0?'gets back':'settled',`data-who="${p}"`,`<b class="${b[p]<0?'owe':b[p]>0?'get':'muted'}">${rs(b[p])}</b>`)
+      + (who===p ? `<div class="detail">Paid ${rs(expenses.reduce((t,e)=>t+(e.paid[p]||0),0))} · own share ${rs(expenses.reduce((t,e)=>t+(e.split[p]||0),0))}<br>${pays.filter(s=>s.from===p||s.to===p).map(s=>s.from===p?`Pays ${s.to} ${rs(s.amount)}`:`Gets ${rs(s.amount)} from ${s.from}`).join('<br>')}</div>`:'')).join('')}`
+  : `${settled.map(s=>row(icon('✓'),`${s.from} paid ${s.to}`,'Payment','',rs(s.amount))).reverse().join('')}
+    ${[...expenses].reverse().map(e=>{const t=Object.values(e.paid).reduce((a,v)=>a+v,0), share=(e.paid.You||0)-(e.split.You||0);
+      return row(icon('₹'),e.what,`${Object.keys(e.paid).join(' and ')} paid ${rs(t)}`,'',`<span class="${share<0?'owe':share>0?'get':'muted'}" style="text-align:right">${share<0?'you owe':share>0?'you lent':'not yours'}<br>${share?rs(share):''}</span>`)}).join('')}`;
+  return `<div class="panel"><header><button class="back" data-go="chat">×</button><span class="grow">Goa expenses<small>${rs(total())} spent · 5 people</small></span></header>
+  <div class="tabs">${['balances','expenses'].map(s=>`<button class="chip" aria-pressed="${screen===s}" data-go="${s}">${SCREENS[s].slice(2)}</button>`).join('')}</div>
+  <div class="scroll">${body}</div><div class="foot"><button class="btn primary" data-go="add">Add expense</button></div></div>`;
+}
+
+function details(){
+  const [cls,text] = mine();
+  const sec = (key,title,hint,body) => `<div class="sec"><button data-sec="${key}" aria-expanded="${open[key]}"><span class="grow">${title} ${open[key]?'':`<small>· ${hint}</small>`}</span>${open[key]?'⌃':'⌄'}</button>${open[key]?body:''}</div>`;
+  return `<div class="panel"><header><button class="back" data-go="chat">×</button>Chat details</header><div class="scroll">
+  <div class="circle">${av('G')}</div><p style="text-align:center;font-size:18px">Goa trip</p>
+  <div class="quick"><span>Search</span><span>Stickers</span><span>Mute</span></div>
+  <div class="head">Chat description</div><p style="padding:4px 20px 16px"><i>No chat description created yet.</i></p>
+  ${sec('group','Together',`<span class="${cls}">${text}</span>`, row(icon('₹'),'Expenses',`Goa expenses · <span class="${cls}">${text}</span>`,'data-go="balances"','›')+row(icon('🎁'),'Wishlist',"Shared wishes and everyone's own lists",'','›')+row(icon('⌘'),'Relationship tree','','','›'))}
+  ${sec('settings','Settings','access, permissions', row(icon('⛨'),'Access and visibility','Who can join and find this chat','','›')+row(icon('☷'),'Chat permissions','Who can perform which action','','›'))}
+  <div class="sec"><div class="head">5 participants</div>${P.map(p=>row(av(p),p)).join('')}</div></div></div>`;
+}
+
+function render(){
+  const top = app.querySelector('.scroll')?.scrollTop || 0;
+  nav.innerHTML = Object.entries(SCREENS).map(([k,v])=>`<button aria-pressed="${k===screen}" data-go="${k}">${v}</button>`).join('')
+    + `<button data-banner aria-pressed="${banner}">Balance bar</button><button data-theme>Light / Dark</button>`;
+  app.innerHTML = '<div class="rail"></div><div class="list"><header>Chats</header><div class="row on">'+av('G')+'<span class="grow">Goa trip<small>Goa expenses</small></span></div></div>' + chat()
+    + (screen==='menu'?menu():screen==='new'?newLedger():screen==='add'?addSheet():screen==='details'?details():['balances','expenses'].includes(screen)?ledger():'');
+  const s = app.querySelector('.scroll'); if (s) s.scrollTop = top;
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-go],[data-banner],[data-theme],[data-toggle],[data-paid],[data-who],[data-sec]');
+  if (!t) return;
+  const d = t.dataset;
+  if ('theme' in d) { document.body.classList.toggle('light'); return render(); }
+  if ('toggle' in d) return t.setAttribute('aria-pressed', t.getAttribute('aria-pressed')!=='true');
+  if ('banner' in d) banner = !banner;
+  else if (d.go){ if (d.go==='add') from = ['balances','expenses'].includes(screen) ? screen : 'chat'; screen = d.go; }
+  else if (d.paid) settled.push(settleUp(balances())[d.paid]);
+  else if (d.who) who = who===d.who ? null : d.who;
+  else if (d.sec) open[d.sec] = !open[d.sec];
+  render();
+});
+addEventListener('message', ev => {
+  const frame = app.querySelector('.adder');
+  if (!frame || ev.source!==frame.contentWindow) return;
+  // No render on save: the flow still has its confirmation to show.
+  if (ev.data.type==='save') expenses.push(ev.data);
+  if (ev.data.type==='close'){ screen = from; render(); }
+});
+const hash = location.hash.slice(1); if (SCREENS[hash]) screen = hash;
+render();
+</script>
+</html>
