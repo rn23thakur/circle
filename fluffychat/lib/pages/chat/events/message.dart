@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:collection/collection.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:fluffychat/circle/expenses/ledger.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -91,6 +92,7 @@ class Message extends StatelessWidget {
       EventTypes.Sticker,
       EventTypes.CallInvite,
       PollEventContent.startType,
+      ledgerType,
     }.contains(event.type)) {
       if (event.type.startsWith('m.call.')) {
         return const SizedBox.shrink();
@@ -155,13 +157,15 @@ class Message extends StatelessWidget {
     );
     const avatarSize = Avatar.defaultSize;
     final noBubble =
+        // The expenses card brings its own surface
+        (event.type == ledgerType && !event.redacted) ||
         ({
-          MessageTypes.Video,
-          MessageTypes.Image,
-          MessageTypes.Sticker,
-        }.contains(event.messageType) &&
-        event.fileDescription == null &&
-        !event.redacted);
+              MessageTypes.Video,
+              MessageTypes.Image,
+              MessageTypes.Sticker,
+            }.contains(event.messageType) &&
+            event.fileDescription == null &&
+            !event.redacted);
 
     if (ownMessage) {
       color = displayEvent.status.isError

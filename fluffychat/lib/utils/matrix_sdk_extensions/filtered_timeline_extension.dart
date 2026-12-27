@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/circle/challenges/challenge_message.dart';
+import 'package:fluffychat/circle/expenses/ledger.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:matrix/matrix.dart';
 
@@ -37,13 +38,17 @@ extension IsStateExtension on Event {
       !isKnownHiddenStates &&
       // challenges stay on their own screens, except releases and shares
       !isChallengeActivity &&
+      // expenses and payments show on their ledger, not as messages
+      !{expenseType, paymentType}.contains(type) &&
       // event types to hide: redaction and reaction events
       // if a reaction has been redacted we also want it to be hidden in the timeline
       !{EventTypes.Reaction, EventTypes.Redaction}.contains(type) &&
       // if we enabled to hide all redacted events, don't show those
       (!AppSettings.hideRedactedEvents.value || !redacted) &&
       // if we enabled to hide all unknown events, don't show those
-      (!AppSettings.hideUnknownEvents.value || isEventTypeKnown);
+      (!AppSettings.hideUnknownEvents.value ||
+          isEventTypeKnown ||
+          type == ledgerType);
 
   bool get isState => !{EventTypes.Message, EventTypes.Sticker}.contains(type);
 
