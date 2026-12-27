@@ -116,6 +116,8 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  shaders:
+    - shaders/group_split.frag
   assets:
     - assets/
     - assets/logo/mini/

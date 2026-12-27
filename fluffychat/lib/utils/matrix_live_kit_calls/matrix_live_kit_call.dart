@@ -17,23 +17,28 @@ import 'package:matrix/matrix.dart' hide Result;
 
 extension MatrixRtcClientExtension on Client {
   Future<List<String>> getLiveKitServiceUrls() async {
-    final wellKnown = await getWellknown();
-
     final rtcTransportsResult = await Result.capture(
       request(
         .GET,
-        '/_matrix/client/unstable/org.matrix.msc4143/rtc/transports',
+        '/client/unstable/org.matrix.msc4143/rtc/transports',
       ),
     );
     final rtcTransports =
-        rtcTransportsResult.asValue?.value
-            .tryGetList<Map<String, Object?>>('transports')
+        (rtcTransportsResult.asValue?.value.tryGetList<Map<String, Object?>>(
+                  'rtc_transports', // What Synapse sends
+                  TryGet.silent,
+                ) ??
+                rtcTransportsResult.asValue?.value
+                    .tryGetList<Map<String, Object?>>('transports'))
             ?.where((map) => map.tryGet<String>('type') == 'm.livekit')
             .map((map) => map.tryGet<String>('url'))
             .whereType<String>()
             .toList() ??
         [];
     if (rtcTransports.isNotEmpty) return rtcTransports;
+
+    // Fetched only as a fallback: it fails for server names such as circle.local
+    final wellKnown = await getWellknown();
 
     final rtcFociMap = wellKnown.additionalProperties
         .tryGetMap<String, Object?>(

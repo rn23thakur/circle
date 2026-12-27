@@ -152,6 +152,12 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     final forwardParticipants = canJustForwardToNewUsers
         ? currentParticipants.difference(_lastSharedParticipants)
         : currentParticipants;
+    // Device keys are only tracked for encrypted rooms, so fetch them here.
+    await room.client.updateUserDeviceKeys(
+      additionalUsers: forwardParticipants
+          .map((id) => id.substring(0, id.lastIndexOf(':')))
+          .toSet(),
+    );
     final deviceKeys = <DeviceKeys>[];
     for (final membershipId in forwardParticipants) {
       final membershipParts = membershipId.split(':');

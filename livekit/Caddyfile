@@ -1,0 +1,6 @@
+# https://circle.local inside the Docker network, for lk-jwt-service only
+circle.local {
+	tls internal
+	respond /.well-known/matrix/server `{"m.server": "circle.local:443"}`
+	reverse_proxy synapse:8008
+}

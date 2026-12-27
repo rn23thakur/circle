@@ -12,6 +12,11 @@ if [ ! -f "$config" ]; then
   docker compose run --rm -e SYNAPSE_SERVER_NAME=circle.local -e SYNAPSE_REPORT_STATS=no synapse generate
 fi
 
+# LiveKit and its token service share this secret
+if ! grep -qs '^LIVEKIT_SECRET=.' .env; then
+  printf '\nLIVEKIT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
+fi
+
 read_env() {
   [ -f .env ] || return 0
   sed -n "s/^$1=//p" .env | tail -n 1 | tr -d "\r\"'"
@@ -33,6 +38,11 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
   echo "limit_profile_requests_to_users_who_share_rooms: true"
   # The default (one message per 5 seconds after the first 10) holds up the bot in group battles
   echo "rc_message: {per_second: 2, burst_count: 30}"
+  # Calls. FluffyChat reads this url as the token service (lk-jwt-service).
+  echo "experimental_features: {msc4143_enabled: true}"
+  echo "matrix_rtc: {transports: [{type: m.livekit, url: 'http://localhost:8090'}]}"
+  # Lets the server remove a member from a call when their browser closes
+  echo "max_event_delay_duration: 24h"
   if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
     cat <<YAML
 oidc_providers:

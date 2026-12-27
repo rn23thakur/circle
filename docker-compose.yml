@@ -19,6 +19,48 @@ services:
       - ./challenges:/usr/share/nginx/html/challenges:ro
       - ./nginx/app.conf:/etc/nginx/conf.d/default.conf:ro
 
+  # Voice and video calls: the LiveKit media server, its token service, and a
+  # stand-in for https://circle.local, which the token service asks who a user is.
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml --node-ip ${LIVEKIT_NODE_IP:-127.0.0.1}
+    environment:
+      LIVEKIT_KEYS: "circle: ${LIVEKIT_SECRET:-}"
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "127.0.0.1:7882:7882/udp"
+      - "127.0.0.1:8090:8080" # lk-jwt-service, which shares this network
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+
+  lk-jwt-service:
+    image: ghcr.io/element-hq/lk-jwt-service:0.5.0
+    restart: unless-stopped
+    # Makes ws://localhost:7880 reach LiveKit here as well as from the browser
+    network_mode: service:livekit
+    depends_on:
+      - livekit
+      - circle-local
+    environment:
+      LIVEKIT_URL: ws://localhost:7880
+      LIVEKIT_KEY: circle
+      LIVEKIT_SECRET: ${LIVEKIT_SECRET:-}
+      LIVEKIT_FULL_ACCESS_HOMESERVERS: circle.local
+      # circle-local has a self-signed certificate. Local development only.
+      LIVEKIT_INSECURE_SKIP_VERIFY_TLS: YES_I_KNOW_WHAT_I_AM_DOING
+
+  circle-local:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./livekit/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      default:
+        aliases:
+          - circle.local
+
   # Tongue twister bot. Stops by itself if .env has no SARVAM_API_KEY.
   circle-backend:
     build: ./circle-backend
