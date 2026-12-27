@@ -9,6 +9,8 @@ import 'package:fluffychat/circle/challenges/challenge_group_page.dart';
 import 'package:fluffychat/circle/challenges/challenge_player_page.dart';
 import 'package:fluffychat/circle/challenges/challenges_page.dart';
 import 'package:fluffychat/circle/widgets/circle_motion.dart';
+import 'package:fluffychat/circle/events/event_form_page.dart';
+import 'package:fluffychat/circle/events/events_page.dart';
 import 'package:fluffychat/circle/wishlist/wishlist_pages.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/pages/archive/archive.dart';
@@ -213,6 +215,39 @@ abstract class AppRoutes {
                       redirect: loggedOutRedirect,
                     ),
                   ],
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'events',
+              pageBuilder: (context, state) =>
+                  defaultPageBuilder(context, state, const EventsPage()),
+              redirect: loggedOutRedirect,
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  pageBuilder: (context, state) => defaultPageBuilder(
+                    context,
+                    state,
+                    EventFormPage(
+                      key: ValueKey(state.uri),
+                      birthday: state.uri.queryParameters['birthday'] == 'true',
+                      forGroup: state.uri.queryParameters['group'] == 'true',
+                    ),
+                  ),
+                  redirect: loggedOutRedirect,
+                ),
+                GoRoute(
+                  path: ':eventid',
+                  pageBuilder: (context, state) => defaultPageBuilder(
+                    context,
+                    state,
+                    EventFormPage(
+                      key: ValueKey(state.uri),
+                      eventId: state.pathParameters['eventid'],
+                    ),
+                  ),
+                  redirect: loggedOutRedirect,
                 ),
               ],
             ),

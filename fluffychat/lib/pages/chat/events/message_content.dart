@@ -14,6 +14,7 @@ import 'package:fluffychat/pages/image_viewer/image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
+import '../../../circle/events/event_reminder_message.dart';
 import '../../../config/app_config.dart';
 import '../../../utils/event_checkbox_extension.dart';
 import '../../../utils/platform_infos.dart';
@@ -171,6 +172,9 @@ class MessageContent extends StatelessWidget {
             }
             if (event.isChallengeInvite) {
               return ChallengeMessage(event, textColor: textColor);
+            }
+            if (event.isEventReminder) {
+              return EventReminderMessage(event, textColor: textColor);
             }
             var html = AppSettings.renderHtml.value && event.isRichMessage
                 ? event.formattedText

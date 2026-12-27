@@ -6,6 +6,7 @@
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:fluffychat/circle/captions/caption_view.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -20,6 +21,7 @@ import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/view_model_builder.dart';
+import 'package:flutter/foundation.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
@@ -388,144 +390,180 @@ class CallPage extends StatelessWidget {
                       ),
                     ),
               floatingActionButtonLocation: .centerFloat,
-              floatingActionButton: Wrap(
-                alignment: .center,
-                spacing: mini ? 8 : 16,
+              floatingActionButton: Column(
+                mainAxisSize: .min,
                 children: [
-                  if (localParticipant != null) ...[
-                    IconButton(
-                      tooltip: L10n.of(context).toggleMicrophone,
-                      style: iconButtonStyle,
-                      onPressed: () => localParticipant.setMicrophoneEnabled(
-                        !localParticipant.isMicrophoneEnabled(),
-                      ),
-                      icon: Icon(
-                        localParticipant.isMicrophoneEnabled()
-                            ? Icons.mic_outlined
-                            : Icons.mic_off_outlined,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: L10n.of(context).toggleCamera,
-                      style: iconButtonStyle,
-                      onPressed: () => localParticipant.setCameraEnabled(
-                        !localParticipant.isCameraEnabled(),
-                      ),
-                      icon: Icon(
-                        localParticipant.isCameraEnabled()
-                            ? Icons.videocam_outlined
-                            : Icons.videocam_off_outlined,
-                      ),
-                    ),
-                    if (!PlatformInfos.isMobile) // TODO: Fix on mobile?
-                      IconButton(
-                        tooltip: userIsScreensharing
-                            ? L10n.of(context).stopScreensharing
-                            : L10n.of(context).startScreensharing,
-                        style: userIsScreensharing
-                            ? iconButtonStyleActive
-                            : iconButtonStyle,
-                        onPressed: () => localParticipant.setScreenShareEnabled(
-                          !userIsScreensharing,
+                  if (!mini)
+                    CaptionView(captions: viewModel.captions, room: room),
+                  Wrap(
+                    alignment: .center,
+                    spacing: mini ? 8 : 16,
+                    children: [
+                      if (localParticipant != null) ...[
+                        IconButton(
+                          tooltip: L10n.of(context).toggleMicrophone,
+                          style: iconButtonStyle,
+                          onPressed: () => localParticipant.setMicrophoneEnabled(
+                            !localParticipant.isMicrophoneEnabled(),
+                          ),
+                          icon: Icon(
+                            localParticipant.isMicrophoneEnabled()
+                                ? Icons.mic_outlined
+                                : Icons.mic_off_outlined,
+                          ),
                         ),
-                        icon: Icon(
-                          userIsScreensharing
-                              ? Icons.stop_screen_share
-                              : Icons.screen_share_outlined,
+                        IconButton(
+                          tooltip: L10n.of(context).toggleCamera,
+                          style: iconButtonStyle,
+                          onPressed: () => localParticipant.setCameraEnabled(
+                            !localParticipant.isCameraEnabled(),
+                          ),
+                          icon: Icon(
+                            localParticipant.isCameraEnabled()
+                                ? Icons.videocam_outlined
+                                : Icons.videocam_off_outlined,
+                          ),
                         ),
-                      ),
-                    IconButton(
-                      tooltip: ownHandRaised
-                          ? L10n.of(context).stopRaiseHand
-                          : L10n.of(context).raiseHand,
-                      style: ownHandRaised
-                          ? iconButtonStyleActive
-                          : iconButtonStyle,
-                      onPressed: () => showFutureLoadingDialog(
-                        context: context,
-                        future: () => ownHandRaised
-                            ? room.lowerHandInMatrixRtcCall(viewModel.timeline!)
-                            : room.raiseHandInMatrixRtcCall(),
-                      ),
-                      icon: Icon(
-                        ownHandRaised
-                            ? Icons.front_hand
-                            : Icons.front_hand_outlined,
-                      ),
-                    ),
-                  ] else ...[
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: SizedBox(
-                          width: 212,
-                          child: TextButton.icon(
-                            onPressed: viewModel.value.isLoading
-                                ? null
-                                : viewModel.connect,
-                            style: ButtonStyle(
-                              padding: iconButtonStyleActive.padding,
-                              foregroundColor:
-                                  iconButtonStyleActive.foregroundColor,
-                              backgroundColor:
-                                  iconButtonStyleActive.backgroundColor,
+                        if (!PlatformInfos.isMobile) // TODO: Fix on mobile?
+                          IconButton(
+                            tooltip: userIsScreensharing
+                                ? L10n.of(context).stopScreensharing
+                                : L10n.of(context).startScreensharing,
+                            style: userIsScreensharing
+                                ? iconButtonStyleActive
+                                : iconButtonStyle,
+                            onPressed: () => localParticipant.setScreenShareEnabled(
+                              !userIsScreensharing,
                             ),
-                            icon: viewModel.value.isLoading
-                                ? SizedBox.square(
-                                    dimension: 16,
-                                    child: CircularProgressIndicator(
-                                      color: theme.colorScheme.onInverseSurface,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Icon(Icons.call_outlined),
-                            label: Text(
-                              viewModel.value.isLoading
-                                  ? L10n.of(context).loadingPleaseWait
-                                  : room.hasActiveMatrixRtcCall
-                                  ? L10n.of(context).enterCall
-                                  : L10n.of(context).startCall,
+                            icon: Icon(
+                              userIsScreensharing
+                                  ? Icons.stop_screen_share
+                                  : Icons.screen_share_outlined,
+                            ),
+                          ),
+                        IconButton(
+                          tooltip: ownHandRaised
+                              ? L10n.of(context).stopRaiseHand
+                              : L10n.of(context).raiseHand,
+                          style: ownHandRaised
+                              ? iconButtonStyleActive
+                              : iconButtonStyle,
+                          onPressed: () => showFutureLoadingDialog(
+                            context: context,
+                            future: () => ownHandRaised
+                                ? room.lowerHandInMatrixRtcCall(viewModel.timeline!)
+                                : room.raiseHandInMatrixRtcCall(),
+                          ),
+                          icon: Icon(
+                            ownHandRaised
+                                ? Icons.front_hand
+                                : Icons.front_hand_outlined,
+                          ),
+                        ),
+                        // Reading the microphone works in the web app only
+                        if (kIsWeb)
+                          CaptionButton(
+                            captions: viewModel.captions,
+                            style: iconButtonStyle,
+                            activeStyle: iconButtonStyleActive,
+                          ),
+                      ] else ...[
+                        // With a camera preview, the banner on it shows the error
+                        if (localVideoTrack == null &&
+                            viewModel.value.error != null)
+                          Center(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.error,
+                                borderRadius: BorderRadius.circular(
+                                  AppConfig.borderRadius,
+                                ),
+                              ),
+                              padding: const EdgeInsets.all(16.0),
+                              child: Text(
+                                viewModel.value.error!.toLocalizedString(context),
+                                textAlign: .center,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: theme.colorScheme.onError,
+                                ),
+                              ),
+                            ),
+                          ),
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: SizedBox(
+                              width: 212,
+                              child: TextButton.icon(
+                                onPressed: viewModel.value.isLoading
+                                    ? null
+                                    : viewModel.connect,
+                                style: ButtonStyle(
+                                  padding: iconButtonStyleActive.padding,
+                                  foregroundColor:
+                                      iconButtonStyleActive.foregroundColor,
+                                  backgroundColor:
+                                      iconButtonStyleActive.backgroundColor,
+                                ),
+                                icon: viewModel.value.isLoading
+                                    ? SizedBox.square(
+                                        dimension: 16,
+                                        child: CircularProgressIndicator(
+                                          color: theme.colorScheme.onInverseSurface,
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Icon(Icons.call_outlined),
+                                label: Text(
+                                  viewModel.value.isLoading
+                                      ? L10n.of(context).loadingPleaseWait
+                                      : room.hasActiveMatrixRtcCall
+                                      ? L10n.of(context).enterCall
+                                      : L10n.of(context).startCall,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: L10n.of(context).toggleMicrophone,
-                      style: iconButtonStyle,
-                      onPressed: viewModel.value.isLoading
-                          ? null
-                          : viewModel.togglePreviewMic,
-                      icon: Icon(
-                        (viewModel.value.startWithAudio)
-                            ? Icons.mic_outlined
-                            : Icons.mic_off_outlined,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: L10n.of(context).toggleCamera,
-                      style: iconButtonStyle,
-                      onPressed: viewModel.value.isLoading
-                          ? null
-                          : localVideoTrack != null
-                          ? viewModel.togglePreviewCamera
-                          : null,
-                      icon: Icon(
-                        !(localVideoTrack?.muted ?? true)
-                            ? Icons.videocam_outlined
-                            : Icons.videocam_off_outlined,
-                      ),
-                    ),
-                  ],
-                  IconButton(
-                    tooltip: L10n.of(context).hangUp,
-                    style: IconButton.styleFrom(
-                      backgroundColor: theme.colorScheme.errorContainer,
-                      foregroundColor: theme.colorScheme.onErrorContainer,
-                    ).merge(iconButtonStyle),
+                        IconButton(
+                          tooltip: L10n.of(context).toggleMicrophone,
+                          style: iconButtonStyle,
+                          onPressed: viewModel.value.isLoading
+                              ? null
+                              : viewModel.togglePreviewMic,
+                          icon: Icon(
+                            (viewModel.value.startWithAudio)
+                                ? Icons.mic_outlined
+                                : Icons.mic_off_outlined,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: L10n.of(context).toggleCamera,
+                          style: iconButtonStyle,
+                          onPressed: viewModel.value.isLoading
+                              ? null
+                              : localVideoTrack != null
+                              ? viewModel.togglePreviewCamera
+                              : null,
+                          icon: Icon(
+                            !(localVideoTrack?.muted ?? true)
+                                ? Icons.videocam_outlined
+                                : Icons.videocam_off_outlined,
+                          ),
+                        ),
+                      ],
+                      IconButton(
+                        tooltip: L10n.of(context).hangUp,
+                        style: IconButton.styleFrom(
+                          backgroundColor: theme.colorScheme.errorContainer,
+                          foregroundColor: theme.colorScheme.onErrorContainer,
+                        ).merge(iconButtonStyle),
 
-                    onPressed: () => viewModel.close(context),
-                    icon: Icon(Icons.call_end_outlined),
+                        onPressed: () => viewModel.close(context),
+                        icon: Icon(Icons.call_end_outlined),
+                      ),
+                    ],
                   ),
                 ],
               ),

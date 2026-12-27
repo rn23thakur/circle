@@ -1,4 +1,4 @@
-"""A small Matrix client: logs in to Synapse, reads challenge activity, sends replies."""
+"""A small Matrix client: logs in to Synapse, reads what the app sends, sends replies."""
 
 import json
 import logging
@@ -11,6 +11,7 @@ import httpx
 log = logging.getLogger("matrix")
 # The type of events between challenge screens and the bot, and the field with their data
 ACTIVITY = "circle.challenge"
+EVENT = "circle.event"  # see events.py
 MAX_FILE_BYTES = 10 * 1024 * 1024
 ENCRYPTED_NOTICE = (
     "Hi! This group is encrypted, so I can't read its messages. "
@@ -53,6 +54,39 @@ class MatrixBot:
             return profile.get("displayname") or user_id
         except httpx.HTTPError:
             return user_id
+
+    def members(self, room_id: str) -> dict:
+        """The people in a room, without the bot."""
+        path = f"/_matrix/client/v3/rooms/{quote(room_id)}/joined_members"
+        joined = self.request("GET", path)["joined"]
+        return {user: info for user, info in joined.items() if user != self.user_id}
+
+    def room_type(self, room_id: str) -> str | None:
+        path = f"/_matrix/client/v3/rooms/{quote(room_id)}/state/m.room.create"
+        return self.request("GET", path).get("type")
+
+    def is_in_room(self, room_id: str, user_id: str) -> bool:
+        """Also true for someone who was invited and didn't answer yet."""
+        path = f"/_matrix/client/v3/rooms/{quote(room_id)}/state/m.room.member/{quote(user_id)}"
+        try:
+            return self.request("GET", path).get("membership") in ("join", "invite")
+        except httpx.HTTPStatusError as error:
+            if error.response.status_code in (403, 404):
+                return False
+            raise
+
+    def create_chat(self, user_id: str, room_type: str) -> str:
+        """A private chat in which both may change the room state."""
+        return self.request("POST", "/_matrix/client/v3/createRoom", json={
+            "preset": "trusted_private_chat",
+            "is_direct": True,
+            "invite": [user_id],
+            "creation_content": {"type": room_type},
+        })["room_id"]  # fmt: skip
+
+    def set_state(self, room_id: str, event_type: str, state_key: str, content: dict) -> None:
+        room = f"/_matrix/client/v3/rooms/{quote(room_id)}"
+        self.request("PUT", f"{room}/state/{event_type}/{quote(state_key, safe='')}", json=content)
 
     def group_info(self, room_id: str) -> tuple[str, int]:
         """The group's name and how many people are in it, without the bot."""
@@ -121,11 +155,11 @@ class MatrixBot:
             if error.response.status_code != 404:
                 raise
 
-    def sync_once(self, on_activity, timeout_ms: int = 30000) -> None:
+    def sync_once(self, on_activity, on_event, timeout_ms: int = 30000) -> None:
         since = self.store.get_setting("next_batch")
         params = {
             "timeout": timeout_ms if since else 0,
-            "filter": json.dumps({"room": {"timeline": {"limit": 50, "types": [ACTIVITY]}}}),
+            "filter": json.dumps({"room": {"timeline": {"limit": 50, "types": [ACTIVITY, EVENT]}}}),
         }  # fmt: skip
         if since:
             params["since"] = since
@@ -137,22 +171,28 @@ class MatrixBot:
                 self.accept_invite(room_id, invite)
             except httpx.HTTPError:
                 log.exception("Could not join %s", room_id)
-        # On the very first run, skip old messages
-        for room_id, room in rooms.get("join", {}).items() if since else []:
-            for event in room.get("timeline", {}).get("events", []):
+        for room_id, room in rooms.get("join", {}).items():
+            # An event can also be part of the state, e.g. in a chat we just joined
+            for event in [
+                *(e for e in room.get("state", {}).get("events", []) if e["type"] == EVENT),
+                *room.get("timeline", {}).get("events", []),
+            ]:
                 if event["sender"] == self.user_id:
                     continue
                 try:
-                    on_activity(self, room_id, event)
+                    if event["type"] == EVENT:
+                        on_event(self, room_id, event)
+                    elif since:  # on the very first run, skip old messages
+                        on_activity(self, room_id, event)
                 except Exception:
                     log.exception("Could not handle %s", event["event_id"])
         self.store.set_setting("next_batch", data["next_batch"])
 
-    def run(self, on_activity, on_tick) -> None:
+    def run(self, on_activity, on_event, on_tick) -> None:
         """`on_tick` runs after each sync, so at least every 30 seconds."""
         while True:
             try:
-                self.sync_once(on_activity)
+                self.sync_once(on_activity, on_event)
                 on_tick(self)
             except httpx.HTTPStatusError as error:
                 if error.response.status_code == 401:

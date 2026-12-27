@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:fluffychat/circle/events/event_prompt.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/chat_list.dart';
@@ -89,7 +90,8 @@ class ChatListViewBody extends StatelessWidget {
                           ),
                   ),
                 ],
-                if (client.rooms.isNotEmpty && !controller.isSearchMode)
+                if (client.rooms.isNotEmpty && !controller.isSearchMode) ...[
+                  const EventPrompt(),
                   Container(
                     height: 36 + 8 + 8,
                     padding: EdgeInsets.symmetric(vertical: 8),
@@ -137,6 +139,7 @@ class ChatListViewBody extends StatelessWidget {
                       ],
                     ),
                   ),
+                ],
                 if (controller.isSearchMode)
                   SearchTitle(
                     title: L10n.of(context).chats,

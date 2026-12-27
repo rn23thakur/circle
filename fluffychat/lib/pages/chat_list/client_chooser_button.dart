@@ -72,6 +72,16 @@ class ClientChooserButton extends StatelessWidget {
           ],
         ),
       ),
+      PopupMenuItem(
+        value: SettingsAction.events,
+        child: Row(
+          children: [
+            const Icon(Icons.event_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).events),
+          ],
+        ),
+      ),
       if (kIsWeb)
         PopupMenuItem(
           value: SettingsAction.challenges,
@@ -244,6 +254,9 @@ class ClientChooserButton extends StatelessWidget {
         case SettingsAction.wishlists:
           context.go('/rooms/wishlists');
           break;
+        case SettingsAction.events:
+          context.go('/rooms/events');
+          break;
         case SettingsAction.challenges:
           context.go('/rooms/challenges');
           break;
@@ -266,6 +279,7 @@ enum SettingsAction {
   support,
   settings,
   wishlists,
+  events,
   challenges,
   archive,
 }

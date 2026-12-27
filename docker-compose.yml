@@ -61,7 +61,8 @@ services:
         aliases:
           - circle.local
 
-  # Tongue twister bot. Stops by itself if .env has no SARVAM_API_KEY.
+  # The bot: challenges and event reminders. Stops by itself if .env has no
+  # SARVAM_API_KEY.
   circle-backend:
     build: ./circle-backend
     restart: on-failure
@@ -73,6 +74,15 @@ services:
       CIRCLE_BOT_PASSWORD: ${CIRCLE_BOT_PASSWORD:-}
     volumes:
       - circle_backend_data:/data
+
+  # Live captions in calls. Stops by itself without the Sarvam key.
+  captions:
+    build: ./circle-backend
+    command: python captions.py
+    restart: on-failure
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      LIVEKIT_SECRET: ${LIVEKIT_SECRET:-}
 
 volumes:
   circle_backend_data:

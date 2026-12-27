@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:fluffychat/circle/captions/live_captions.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/call_keys_event_content.dart';
@@ -47,6 +48,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   DelayedMatrixRtcLeave? _delayedLeave;
   bool waitForOtherSide = false;
   String? callKitId;
+  final LiveCaptions captions = LiveCaptions();
 
   Set<String> _lastSharedParticipants = {};
   DateTime? _keyCreatedAt;
@@ -335,14 +337,30 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
   Future<lk.LocalVideoTrack?> _tryCreateCameraTrack() async {
     try {
       return await lk.LocalVideoTrack.createCameraTrack();
-    } on lk.TrackCreateException catch (e) {
-      Logs().w('Unable to create camera track', e);
+    } catch (e, s) {
+      // On web, a blocked or busy camera throws a String instead of a
+      // TrackCreateException, so catch everything.
+      Logs().w('Unable to create camera track', e, s);
+      return null;
+    }
+  }
+
+  /// Returns null when no microphone is available, so you can still join and
+  /// listen.
+  Future<lk.LocalAudioTrack?> _tryCreateMicrophoneTrack() async {
+    try {
+      return await lk.LocalAudioTrack.create();
+    } catch (e, s) {
+      Logs().w('Unable to create microphone track', e, s);
       return null;
     }
   }
 
   Future<void> connect() async {
+    lk.LocalAudioTrack? microphoneTrack;
+    lk.LocalVideoTrack? cameraTrack;
     try {
+      value.error = null;
       value.isLoading = true;
       notifyListeners();
       final playWaitingSound =
@@ -364,6 +382,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         return null;
       });
       final credentials = await room.joinMatrixRtcCall(intent: intent);
+      _onCallMembersChanged?.cancel();
       _onCallMembersChanged = room.client.onSync.stream
           .where(
             (syncUpdate) => [
@@ -389,21 +408,20 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
         await previewTrack?.stop();
         await previewTrack?.dispose();
       }
+      if (startWithAudio) microphoneTrack = await _tryCreateMicrophoneTrack();
+      if (startWithVideo) {
+        // Reuse the unmuted preview track so the camera does not restart.
+        cameraTrack = previewTrack ?? await _tryCreateCameraTrack();
+      }
       await liveKitRoom.connect(
         credentials.url,
         credentials.jwt,
         fastConnectOptions: lk.FastConnectOptions(
-          microphone: lk.TrackOption(
-            track: startWithAudio ? await lk.LocalAudioTrack.create() : null,
-          ),
-          camera: lk.TrackOption(
-            // Reuse the unmuted preview track so the camera does not restart.
-            track: startWithVideo
-                ? previewTrack ?? await _tryCreateCameraTrack()
-                : null,
-          ),
+          microphone: lk.TrackOption(track: microphoneTrack),
+          camera: lk.TrackOption(track: cameraTrack),
         ),
       );
+      captions.attach(liveKitRoom, credentials.jwt);
 
       _resendCallMemberState?.cancel();
       _resendCallMemberState = Timer.periodic(const Duration(hours: 1), (_) {
@@ -453,6 +471,9 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     } catch (e, s) {
       Logs().e('Error while connecting', e, s);
       value.error = e;
+      if (value.room?.connectionState != lk.ConnectionState.connected) {
+        await _cleanUpFailedConnect(microphoneTrack, cameraTrack);
+      }
       // Camera or microphone permission denied by the user.
       if (e is String && e.contains('NotAllowedError')) return;
       ErrorReporter(null, 'Unable to connect').onErrorCallback(e, s);
@@ -462,9 +483,27 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     }
   }
 
+  /// Turns the microphone and camera off again and tells the others that we are
+  /// not in the call after all.
+  Future<void> _cleanUpFailedConnect(
+    lk.LocalAudioTrack? microphoneTrack,
+    lk.LocalVideoTrack? cameraTrack,
+  ) async {
+    try {
+      await microphoneTrack?.stop();
+      await cameraTrack?.stop();
+      final delayedLeave = _delayedLeave;
+      _delayedLeave = null;
+      await room.leaveMatrixRtcCall(delayedLeave: delayedLeave);
+    } catch (e, s) {
+      Logs().w('Unable to clean up after a failed call', e, s);
+    }
+  }
+
   Future<void> close(BuildContext context) async {
     _playLeaveSound();
     final liveKitRoom = value.room;
+    captions.detach();
     if (liveKitRoom != null) {
       liveKitRoom.removeListener(notifyListeners);
       await showFutureLoadingDialog(
@@ -493,6 +532,7 @@ class CallViewModel extends ValueNotifier<CallViewModelState> {
     _resendCallMemberState?.cancel();
     _delayedLeave?.restartTimer.cancel();
     timeline?.cancelSubscriptions();
+    captions.dispose();
     value.localVideoTrack?.dispose();
     final callKitId = this.callKitId;
     if (callKitId != null) {

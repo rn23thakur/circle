@@ -54,6 +54,12 @@ flutter pub get
 "$SED" -i "s/getAlgoOptions('PBKDF2', salt)/getAlgoOptions('HKDF', salt)/g" web/e2ee.keyhandler.dart
 "$SED" -i "s/{'name': 'PBKDF2'}/{'name': 'HKDF'}/g"           web/e2ee.utils.dart
 
+# Patch so that data messages (used for captions) are decrypted with the key they were
+# encrypted with. LiveKit uses the key number of the last message sent instead, which
+# loses messages from anyone whose key was replaced because someone joined the call.
+"$SED" -i "s/final decryptedData = await cryptor.decrypt(/cryptor.setKeyIndex(keyIndex);\n            &/" web/e2ee.worker.dart
+[ "$(grep -c 'cryptor.setKeyIndex(keyIndex);' web/e2ee.worker.dart)" -ge 2 ]
+
 dart compile js web/e2ee.worker.dart -o ../web/e2ee.worker.dart.js -m
 cd ..
 rm -rf client-sdk-flutter

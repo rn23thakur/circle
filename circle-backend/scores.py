@@ -1,5 +1,6 @@
-"""Saves challenges, scores and the bot's place in the chat history (SQLite)."""
+"""Saves challenges, scores, events and the bot's place in the chat history (SQLite)."""
 
+import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
@@ -21,6 +22,12 @@ CREATE TABLE IF NOT EXISTS battles (
 CREATE TABLE IF NOT EXISTS battle_groups (
     battle_id INTEGER, room_id TEXT, challenge_id INTEGER, name TEXT,
     members INTEGER, PRIMARY KEY (battle_id, room_id)
+);
+CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, data TEXT);
+CREATE TABLE IF NOT EXISTS changes (matrix_event_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS chats (user_id TEXT PRIMARY KEY, room_id TEXT);
+CREATE TABLE IF NOT EXISTS announced (
+    event_id TEXT, target TEXT, day TEXT, PRIMARY KEY (event_id, target, day)
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 """
@@ -47,6 +54,56 @@ class Scores:
 
     def set_setting(self, key: str, value: str) -> None:
         self.db.execute("INSERT OR REPLACE INTO settings VALUES (?, ?)", (key, value))
+
+    # Events, see events.py
+
+    def find_event(self, event_id: str) -> dict | None:
+        row = self.db.execute("SELECT data FROM events WHERE id = ?", (event_id,)).fetchone()
+        return json.loads(row["data"]) if row else None
+
+    def all_events(self) -> list[tuple[str, dict]]:
+        rows = self.db.execute("SELECT id, data FROM events ORDER BY rowid").fetchall()
+        return [(row["id"], json.loads(row["data"])) for row in rows]
+
+    def save_event(self, event_id: str, event: dict) -> None:
+        self.db.execute(
+            "INSERT INTO events VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+            (event_id, json.dumps(event)),
+        )
+
+    def delete_event(self, event_id: str) -> None:
+        self.db.execute("DELETE FROM events WHERE id = ?", (event_id,))
+
+    def is_handled(self, matrix_event_id: str) -> bool:
+        return bool(
+            self.db.execute(
+                "SELECT 1 FROM changes WHERE matrix_event_id = ?", (matrix_event_id,)
+            ).fetchone()
+        )
+
+    def set_handled(self, matrix_event_id: str) -> None:
+        self.db.execute("INSERT OR IGNORE INTO changes VALUES (?)", (matrix_event_id,))
+
+    def find_chat(self, user_id: str) -> str | None:
+        """The person's private chat with the bot."""
+        row = self.db.execute("SELECT room_id FROM chats WHERE user_id = ?", (user_id,)).fetchone()
+        return row["room_id"] if row else None
+
+    def set_chat(self, user_id: str, room_id: str) -> None:
+        self.db.execute("INSERT OR REPLACE INTO chats VALUES (?, ?)", (user_id, room_id))
+
+    def is_announced(self, event_id: str, target: str, day: str) -> bool:
+        return bool(
+            self.db.execute(
+                "SELECT 1 FROM announced WHERE event_id = ? AND target = ? AND day = ?",
+                (event_id, target, day),
+            ).fetchone()
+        )
+
+    def set_announced(self, event_id: str, target: str, day: str) -> None:
+        self.db.execute("INSERT OR IGNORE INTO announced VALUES (?, ?, ?)", (event_id, target, day))
+
+    # Challenges
 
     def start_challenge(
         self, room_id: str, code: str, text: str, language: str, now: float

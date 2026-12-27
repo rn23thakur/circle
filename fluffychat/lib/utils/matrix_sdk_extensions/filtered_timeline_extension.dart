@@ -55,6 +55,7 @@ extension IsStateExtension on Event {
   }.contains(type);
 
   bool get isKnownHiddenStates =>
-      {PollEventContent.responseType}.contains(type) ||
+      // circle.event: the user's own events, see EventStore
+      {PollEventContent.responseType, 'circle.event'}.contains(type) ||
       type.startsWith('m.key.verification.');
 }

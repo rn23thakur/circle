@@ -1,4 +1,4 @@
-"""Circle backend. For now it runs one thing: the tongue twister bot."""
+"""Circle backend: the bot that runs challenges and reminds people of events."""
 
 import logging
 import os
@@ -8,6 +8,7 @@ import time
 import httpx
 
 from challenges.tongue_twister import TongueTwister
+from events import Events
 from matrix_bot import MatrixBot
 from sarvam import Sarvam
 from scores import Scores
@@ -31,7 +32,13 @@ def main() -> None:
         os.environ["CIRCLE_BOT_PASSWORD"],
         scores,
     )
-    challenge = TongueTwister(Sarvam(), scores)
+    sarvam = Sarvam()
+    challenge = TongueTwister(sarvam, scores)
+    events = Events(scores, sarvam.chat)
+
+    def on_tick(bot) -> None:
+        challenge.on_tick(bot)
+        events.on_tick(bot)
 
     while True:
         try:
@@ -45,7 +52,7 @@ def main() -> None:
         except httpx.HTTPError as error:
             log.warning("Waiting for Synapse: %s", error)
         time.sleep(3)
-    bot.run(challenge.on_activity, challenge.on_tick)
+    bot.run(challenge.on_activity, events.on_event, on_tick)
 
 
 if __name__ == "__main__":
