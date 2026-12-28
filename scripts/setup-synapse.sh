@@ -25,6 +25,25 @@ issuer=$(read_env OIDC_ISSUER)
 client_id=$(read_env OIDC_CLIENT_ID)
 client_secret=$(read_env OIDC_CLIENT_SECRET)
 
+# Where browsers reach Synapse, the call token service and the app:
+# - DOMAIN: a server with one subdomain per service, see docker-compose.prod.yml
+# - PUBLIC_HOST: other devices over HTTPS, one port per service
+# - neither: this computer only
+domain=$(read_env DOMAIN)
+public_host=$(read_env PUBLIC_HOST)
+if [ -n "$domain" ]; then
+  homeserver_url="https://matrix.$domain"
+  rtc_url="https://rtc.$domain"
+  app_url="https://$domain"
+else
+  scheme=http
+  [ -z "$public_host" ] || scheme=https
+  base="$scheme://${public_host:-localhost}"
+  homeserver_url="$base:8008"
+  rtc_url="$base:8090"
+  app_url="$base:5181"
+fi
+
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
@@ -32,7 +51,7 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
 [ -z "$(tail -c 1 "$tmp")" ] || echo >> "$tmp"
 {
   echo "$begin"
-  echo "public_baseurl: 'http://localhost:8008/'"
+  echo "public_baseurl: '$homeserver_url/'"
   # Profiles hold personal wishlists: show them only to people who share a group
   echo "require_auth_for_profile_requests: true"
   echo "limit_profile_requests_to_users_who_share_rooms: true"
@@ -40,7 +59,7 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
   echo "rc_message: {per_second: 2, burst_count: 30}"
   # Calls. FluffyChat reads this url as the token service (lk-jwt-service).
   echo "experimental_features: {msc4143_enabled: true}"
-  echo "matrix_rtc: {transports: [{type: m.livekit, url: 'http://localhost:8090'}]}"
+  echo "matrix_rtc: {transports: [{type: m.livekit, url: '$rtc_url'}]}"
   # Lets the server remove a member from a call when their browser closes
   echo "max_event_delay_duration: 24h"
   if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
@@ -59,6 +78,7 @@ sso:
   client_whitelist:
     - 'http://localhost:5181/'
 YAML
+    [ "$app_url" = 'http://localhost:5181' ] || echo "    - '$app_url/'"
   fi
   echo "$end"
 } >> "$tmp"

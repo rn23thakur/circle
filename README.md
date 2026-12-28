@@ -10,7 +10,7 @@ Family group chat on [Matrix](https://matrix.org): a branded [FluffyChat](https:
 - Events such as birthdays and anniversaries, with reminders for the groups and people you choose
 - Challenges, such as the Sarvam AI tongue twister, including battles between groups
 
-**Limits:** web only, and only on the computer running Docker (other devices would need HTTPS). New chats are not end-to-end encrypted, and there are no Spaces.
+**Limits:** web only. Other devices need HTTPS (see [Other devices](#other-devices)). New chats are not end-to-end encrypted, and there are no Spaces.
 
 ## Run it
 
@@ -23,6 +23,25 @@ docker compose up -d --build  # the first build takes a while
 ```
 
 Open http://localhost:5181.
+
+## Other devices
+
+With [Tailscale](https://tailscale.com) on every device, and MagicDNS and HTTPS Certificates enabled in its admin console:
+
+1. In `.env`, set `PUBLIC_HOST` to this computer's Tailscale name (`<machine>.<tailnet>.ts.net`) and `LIVEKIT_NODE_IP` to the output of `tailscale ip -4`.
+2. With Auth0, also allow the callback URL `https://<PUBLIC_HOST>:8008/_synapse/client/oidc/callback`.
+3. Run:
+
+```bash
+for port in 5181 8008 8090 7880; do tailscale serve --bg --https=$port http://127.0.0.1:$port; done
+./scripts/setup-synapse.sh && docker compose up -d && docker compose restart synapse
+```
+
+Open `https://<PUBLIC_HOST>:5181`.
+
+## Deploy
+
+Pushes to `main` build the images and update the server: see [deploy/README.md](deploy/README.md).
 
 ## Test it
 
