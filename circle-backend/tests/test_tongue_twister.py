@@ -2,15 +2,18 @@
 
 import sqlite3
 
-from challenges.tongue_twister import BACKUPS, TongueTwister, is_usable, rank_groups, score
+from challenges.game import rank_groups
+from challenges.tongue_twister import BACKUPS, TongueTwister, is_usable, score
 from scores import Scores, week_start
+
+GAME = "tongue-twister"
 
 
 class FakeSarvam:
     def __init__(self, reply="", heard=""):
         self.reply, self.heard = reply, heard
 
-    def chat(self, prompt):
+    def chat(self, prompt, **options):
         if not self.reply:
             raise RuntimeError("API down")
         return self.reply
@@ -35,25 +38,25 @@ def test_bad_ai_text_is_rejected():
 
 def test_falls_back_when_ai_fails():
     twister = TongueTwister(FakeSarvam(), None)
-    assert twister.new_twister("english", [])[1] == "english"
-    assert twister.new_twister("tamil", [])[1] == "hindi"
+    assert twister.create("english", [])[1] == "english"
+    assert twister.create("tamil", [])[1] == "hindi"
 
 
 def test_leaderboard_uses_best_score_this_week(tmp_path):
     db, now = Scores(str(tmp_path / "t.db")), 1798270000.0
-    current = db.start_challenge("!a", "AAA222", "x", "hindi", now)
+    current = db.start_challenge("!a", "AAA222", GAME, "x", "hindi", now)
     db.add_score("$1", current, "@r:x", 60, now)
     db.add_score("$2", current, "@r:x", 90, now)
     db.add_score("$3", current, "@p:x", 99, week_start(now) - 1)
-    assert [(r["user_id"], r["best"]) for r in db.leaderboard("!a", now)] == [("@r:x", 90)]
+    assert [(r["user_id"], r["total"]) for r in db.leaderboard("!a", now)] == [("@r:x", 90)]
 
 
 def test_shared_challenge_is_separate_in_each_group(tmp_path):
     db, now = Scores(str(tmp_path / "t.db")), 1798270000.0
-    first = db.start_challenge("!a", "AAA222", "x", "hindi", now)
+    first = db.start_challenge("!a", "AAA222", GAME, "x", "hindi", now)
     assert db.find_challenge("AAA222", "!b") is None
     assert db.find_challenge("AAA222")["id"] == first["id"]
-    copy = db.start_challenge("!b", "AAA222", "x", "hindi", now + 5)
+    copy = db.start_challenge("!b", "AAA222", GAME, "x", "hindi", now + 5)
     db.add_score("$1", first, "@r:x", 60, now)
     assert (db.attempts(first["id"], "@r:x"), db.attempts(copy["id"], "@r:x")) == (1, 0)
 
@@ -66,8 +69,8 @@ def test_opens_a_database_from_before_sharing(tmp_path):
     old.execute("INSERT INTO challenges (room_id, text) VALUES ('!a', 'old')")
     old.commit()
     db = Scores(path)
-    assert db.start_challenge("!a", "AAA222", "x", "hindi", 1.0)["code"] == "AAA222"
-    assert db.recent_texts("!a") == ["x", "old"]
+    assert db.start_challenge("!a", "AAA222", GAME, "x", "hindi", 1.0)["code"] == "AAA222"
+    assert db.recent_texts("!a", GAME) == ["x", "old"]
 
 
 def group(name, members, *best):
@@ -92,7 +95,7 @@ def test_battle_with_one_group():
 
 def test_a_person_plays_for_one_group(tmp_path):
     db, now = Scores(str(tmp_path / "t.db")), 1798270000.0
-    battle = db.create_battle("ABC234", "x", "hindi", now)
+    battle = db.create_battle("ABC234", GAME, "x", "hindi", now)
     a, b = (db.join_battle(battle, room, room, 3) for room in ("!a", "!b"))
     db.add_score("$1", a, "@r:x", 80, now)
     assert db.plays_for_other_group(battle["id"], b["id"], "@r:x")

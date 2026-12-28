@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:cross_file/cross_file.dart';
 import 'package:fluffychat/circle/challenges/challenge.dart';
 import 'package:fluffychat/circle/challenges/challenge_message.dart';
+import 'package:fluffychat/circle/languages/circle_language.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
 import 'package:matrix/matrix.dart';
 import 'package:record/record.dart';
@@ -136,6 +137,7 @@ class ChallengeBridge {
       },
       'darkMode': darkMode,
       'code': code,
+      'language': CircleLanguage.current,
     };
   }
 

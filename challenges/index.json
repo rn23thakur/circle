@@ -2,7 +2,19 @@
   {
     "id": "tongue-twister",
     "title": "Tongue Twister",
-    "description": "Say it once, say it fast. AI scores your voice note.",
-    "version": "6"
+    "description": "Say it once, say it fast. How close can you get?",
+    "version": "7"
+  },
+  {
+    "id": "name-it",
+    "title": "Name It",
+    "description": "Say as many things as you can in 20 seconds.",
+    "version": "1"
+  },
+  {
+    "id": "quick-quiz",
+    "title": "Quick Quiz",
+    "description": "Five questions for everyone. Quick answers earn more.",
+    "version": "1"
   }
 ]

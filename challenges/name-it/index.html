@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Name It</title>
+  <link rel="stylesheet" href="../sdk/circle.css">
+  <link rel="stylesheet" href="../sdk/game.css">
+  <style>
+    #line { font-size: 26px; line-height: 1.4; font-weight: 600; }
+    #line.changed { animation: appear .6s cubic-bezier(.65, 0, .35, 1) both; }
+    @media (prefers-reduced-motion: reduce) { #line.changed { animation: none; } }
+    @media (min-width: 900px) { #line { font-size: 40px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="column">
+      <section class="card" id="play" hidden>
+        <p class="muted" data-t="name-as-many"></p>
+        <p id="line"></p>
+        <p class="muted" id="rules"></p>
+        <button class="primary" id="record"><i class="icon icon-record" aria-hidden="true"></i><span data-t="record"></span></button>
+        <p id="tries"></p>
+        <p class="muted" data-t="voice-notice"></p>
+      </section>
+    </div>
+  </main>
+  <script src="../sdk/circle.js"></script>
+  <script src="../sdk/game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

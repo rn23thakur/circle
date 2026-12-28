@@ -7,6 +7,8 @@ import time
 
 import httpx
 
+from challenges.name_it import NameIt
+from challenges.quick_quiz import QuickQuiz
 from challenges.tongue_twister import TongueTwister
 from events import Events
 from matrix_bot import MatrixBot
@@ -33,11 +35,16 @@ def main() -> None:
         scores,
     )
     sarvam = Sarvam()
-    challenge = TongueTwister(sarvam, scores)
+    games = [game(sarvam, scores) for game in (TongueTwister, NameIt, QuickQuiz)]
     events = Events(scores, sarvam.chat)
 
+    def on_activity(bot, room_id: str, event: dict) -> None:
+        for game in games:  # each one only takes its own
+            game.on_activity(bot, room_id, event)
+
     def on_tick(bot) -> None:
-        challenge.on_tick(bot)
+        for game in games:
+            game.on_tick(bot)
         events.on_tick(bot)
 
     while True:
@@ -52,7 +59,7 @@ def main() -> None:
         except httpx.HTTPError as error:
             log.warning("Waiting for Synapse: %s", error)
         time.sleep(3)
-    bot.run(challenge.on_activity, events.on_event, on_tick)
+    bot.run(on_activity, events.on_event, on_tick)
 
 
 if __name__ == "__main__":

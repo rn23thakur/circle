@@ -6,6 +6,7 @@
 import 'dart:developer';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:fluffychat/circle/languages/circle_language.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/routes.dart';
 import 'package:fluffychat/config/setting_keys.dart';
@@ -87,35 +88,38 @@ class FluffyChatApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ThemeBuilder(
-      builder: (context, themeMode, _) => MaterialApp.router(
-        title: AppSettings.applicationName.value,
-        themeMode: themeMode,
-        debugShowCheckedModeBanner: false,
-        locale: locale,
-        theme: FluffyThemes.buildTheme(context, Brightness.light),
-        darkTheme: FluffyThemes.buildTheme(context, Brightness.dark),
-        scrollBehavior: CustomScrollBehavior(),
-        localizationsDelegates: [
-          ...L10n.localizationsDelegates,
-          ...GlobalMaterialLocalizations.delegates,
-          // Packages like emoji_picker_flutter still use package:flutter/material.dart:
-          // ignore: deprecated_member_use
-          legacy.GlobalMaterialLocalizations.delegate,
-          ...GlobalCupertinoLocalizations.delegates,
-        ],
-        supportedLocales: L10n.supportedLocales,
-        routerConfig: router,
-        builder: (context, child) => AppLockWidget(
-          pincode: appLockSettings.pincode,
-          useBiometrics: appLockSettings.useBiometrics,
-          isLoggedIn: clients.any((client) => client.isLogged()),
-          // Need a navigator above the Matrix widget for
-          // displaying dialogs
-          child: Matrix(
-            clients: clients,
-            store: store,
-            child: CallOverlay(
-              child: testWidget ?? child ?? const SizedBox.shrink(),
+      builder: (context, themeMode, _) => ValueListenableBuilder(
+        valueListenable: CircleLanguage.chosen,
+        builder: (context, _, _) => MaterialApp.router(
+          title: AppSettings.applicationName.value,
+          themeMode: themeMode,
+          debugShowCheckedModeBanner: false,
+          locale: locale ?? CircleLanguage.locale,
+          theme: FluffyThemes.buildTheme(context, Brightness.light),
+          darkTheme: FluffyThemes.buildTheme(context, Brightness.dark),
+          scrollBehavior: CustomScrollBehavior(),
+          localizationsDelegates: [
+            ...L10n.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+            // Packages like emoji_picker_flutter still use package:flutter/material.dart:
+            // ignore: deprecated_member_use
+            legacy.GlobalMaterialLocalizations.delegate,
+            ...GlobalCupertinoLocalizations.delegates,
+          ],
+          supportedLocales: L10n.supportedLocales,
+          routerConfig: router,
+          builder: (context, child) => AppLockWidget(
+            pincode: appLockSettings.pincode,
+            useBiometrics: appLockSettings.useBiometrics,
+            isLoggedIn: clients.any((client) => client.isLogged()),
+            // Need a navigator above the Matrix widget for
+            // displaying dialogs
+            child: Matrix(
+              clients: clients,
+              store: store,
+              child: CallOverlay(
+                child: testWidget ?? child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

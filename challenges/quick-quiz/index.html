@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Quiz</title>
+  <link rel="stylesheet" href="../sdk/circle.css">
+  <link rel="stylesheet" href="../sdk/game.css">
+  <style>
+    #question { font-size: 24px; line-height: 1.4; font-weight: 600; }
+    #options { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+    #options button { min-height: 64px; font-size: 18px; border-radius: 18px; overflow-wrap: anywhere; }
+    #dots { display: flex; gap: 8px; }
+    /* The brand's three states: ring, in between, disc */
+    #dots i { width: 14px; height: 14px; border: 2px solid var(--text); border-radius: 50%; }
+    #dots i.now { background: radial-gradient(circle, var(--text) 35%, transparent 40%); }
+    #dots i.done { background: var(--text); }
+    /* The score comes first, then the answers */
+    #play:has(#review:not([hidden])) { order: 1; }
+    #review li { align-items: flex-start; }
+    #review .good { color: var(--good); }
+    #review .bad { color: var(--error); }
+    @media (min-width: 900px) { #question { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="column">
+      <section class="card" id="play" hidden>
+        <div id="intro" class="card" style="padding: 0; animation: none">
+          <h2 data-t="quiz-title"></h2>
+          <p data-t="quiz-rules"></p>
+          <button class="primary" id="begin"></button>
+        </div>
+        <div id="ask" class="card" style="padding: 0; animation: none" hidden>
+          <div class="row"><div id="dots" aria-hidden="true"></div><span class="muted" id="number"></span></div>
+          <p id="question" tabindex="-1"></p>
+          <div id="options"></div>
+        </div>
+        <ol id="review" hidden></ol>
+      </section>
+    </div>
+  </main>
+  <script src="../sdk/circle.js"></script>
+  <script src="../sdk/game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -33,11 +33,12 @@ class EventStore {
   List<Room> get _chats => client.rooms
       .where(
         (room) =>
-            room.membership == Membership.join && _isChat(room),
+            room.membership == Membership.join && isChat(room),
       )
       .toList();
 
-  bool _isChat(Room room) =>
+  /// The private chat with the bot, which isn't a group.
+  static bool isChat(Room room) =>
       room.getState(EventTypes.RoomCreate)?.content.tryGet<String>('type') ==
       _roomType;
 
@@ -68,7 +69,7 @@ class EventStore {
             room.membership == Membership.join &&
             !room.isSpace &&
             !room.isDirectChat &&
-            !_isChat(room),
+            !isChat(room),
       )
       .toList();
 

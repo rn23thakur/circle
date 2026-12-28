@@ -22,7 +22,9 @@ class CircleNavigationRail extends StatelessWidget {
     final showsChallenges = path.startsWith('/rooms/challenges');
     final showsWishlists = path.startsWith('/rooms/wishlists');
     final showsEvents = path.startsWith('/rooms/events');
-    final showsChats = !showsChallenges && !showsWishlists && !showsEvents;
+    final showsVault = path.startsWith('/rooms/vault');
+    final showsChats =
+        !showsChallenges && !showsWishlists && !showsEvents && !showsVault;
     return Material(
       color: isColumnMode
           ? null
@@ -61,6 +63,13 @@ class CircleNavigationRail extends StatelessWidget {
                       icon: const _RailIcon(Icons.event_outlined),
                       selectedIcon: const _RailIcon(Icons.event),
                       toolTip: l10n.events,
+                    ),
+                    NaviRailItem(
+                      isSelected: showsVault,
+                      onTap: () => context.go('/rooms/vault'),
+                      icon: const _RailIcon(Icons.lock_outlined),
+                      selectedIcon: const _RailIcon(Icons.lock),
+                      toolTip: l10n.vault,
                     ),
                     // Challenge screens are web pages, see lib/circle.
                     if (kIsWeb)

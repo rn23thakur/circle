@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:async/async.dart';
+import 'package:fluffychat/circle/languages/language_dialog.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -82,6 +83,16 @@ class ClientChooserButton extends StatelessWidget {
           ],
         ),
       ),
+      PopupMenuItem(
+        value: SettingsAction.vault,
+        child: Row(
+          children: [
+            const Icon(Icons.lock_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).vault),
+          ],
+        ),
+      ),
       if (kIsWeb)
         PopupMenuItem(
           value: SettingsAction.challenges,
@@ -100,6 +111,16 @@ class ClientChooserButton extends StatelessWidget {
             const Icon(Icons.archive_outlined),
             const SizedBox(width: 18),
             Text(L10n.of(context).archive),
+          ],
+        ),
+      ),
+      PopupMenuItem(
+        value: SettingsAction.language,
+        child: Row(
+          children: [
+            const Icon(Icons.language_outlined),
+            const SizedBox(width: 18),
+            Text(L10n.of(context).language),
           ],
         ),
       ),
@@ -248,6 +269,9 @@ class ClientChooserButton extends StatelessWidget {
             'https://ko-fi.com/post/How-can-I-support-FluffyChat-J2G325WE6I',
           );
           break;
+        case SettingsAction.language:
+          showLanguageDialog(context, client: Matrix.of(context).client);
+          break;
         case SettingsAction.settings:
           context.go('/rooms/settings');
           break;
@@ -256,6 +280,9 @@ class ClientChooserButton extends StatelessWidget {
           break;
         case SettingsAction.events:
           context.go('/rooms/events');
+          break;
+        case SettingsAction.vault:
+          context.go('/rooms/vault');
           break;
         case SettingsAction.challenges:
           context.go('/rooms/challenges');
@@ -277,9 +304,11 @@ enum SettingsAction {
   setStatus,
   invite,
   support,
+  language,
   settings,
   wishlists,
   events,
+  vault,
   challenges,
   archive,
 }

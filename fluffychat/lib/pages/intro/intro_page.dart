@@ -3,6 +3,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/languages/circle_language.dart';
+import 'package:fluffychat/circle/languages/language_dialog.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -50,6 +52,15 @@ class IntroPage extends StatelessWidget {
         centerTitle: true,
         title: addMultiAccount ? Text(L10n.of(context).addAccount) : null,
         actions: [
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.onSurface,
+              iconColor: theme.colorScheme.onSurface,
+            ),
+            onPressed: () => showLanguageDialog(context),
+            icon: const Icon(Icons.language_outlined),
+            label: Text(circleLanguages[CircleLanguage.current]!),
+          ),
           PopupMenuButton(
             useRootNavigator: true,
             itemBuilder: (_) => [

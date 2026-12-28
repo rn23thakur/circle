@@ -267,16 +267,9 @@ extension MatrixRtcRoomExtension on Room {
 
     final hasActiveMatrixRtcCall = this.hasActiveMatrixRtcCall;
 
-    urls ??= getActiveMatrixRtcMembers()
-        .map(
-          (state) =>
-              state.fociPreferred.map((focus) => focus.livekitServiceUrl),
-        )
-        .fold<List<String>>([], (urls, foci) => [...urls, ...foci]);
-
-    if (urls.isEmpty) {
-      urls.addAll(await client.getLiveKitServiceUrls());
-    }
+    // Everyone in Circle is on the same server, so its current address is right
+    // for all. The members' own can be old, from before the address changed.
+    urls ??= await client.getLiveKitServiceUrls();
 
     Logs().v('Available SFUs', urls);
     if (urls.isEmpty) {

@@ -24,6 +24,9 @@ read_env() {
 issuer=$(read_env OIDC_ISSUER)
 client_id=$(read_env OIDC_CLIENT_ID)
 client_secret=$(read_env OIDC_CLIENT_SECRET)
+# Set by scripts/share.sh while others can use the app
+public_url=$(read_env PUBLIC_URL)
+cloud_url=$(read_env LIVEKIT_CLOUD_URL)
 
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
@@ -32,7 +35,7 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
 [ -z "$(tail -c 1 "$tmp")" ] || echo >> "$tmp"
 {
   echo "$begin"
-  echo "public_baseurl: 'http://localhost:8008/'"
+  echo "public_baseurl: '${public_url:-http://localhost:8008}/'"
   # Profiles hold personal wishlists: show them only to people who share a group
   echo "require_auth_for_profile_requests: true"
   echo "limit_profile_requests_to_users_who_share_rooms: true"
@@ -40,7 +43,19 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
   echo "rc_message: {per_second: 2, burst_count: 30}"
   # Calls. FluffyChat reads this url as the token service (lk-jwt-service).
   echo "experimental_features: {msc4143_enabled: true}"
-  echo "matrix_rtc: {transports: [{type: m.livekit, url: 'http://localhost:8090'}]}"
+  if [ -z "$public_url" ]; then
+    echo "matrix_rtc: {transports: [{type: m.livekit, url: 'http://localhost:8090'}]}"
+  elif [ -n "$cloud_url" ]; then
+    echo "matrix_rtc: {transports: [{type: m.livekit, url: '$public_url/livekit/jwt'}]}"
+  fi # else no call button: others can't reach the LiveKit server on this computer
+  if [ -n "$public_url" ]; then
+    # New people start in a group instead of an empty app
+    echo "auto_join_rooms: ['#circle-testers:circle.local']"
+    # Many testers can share one address, for example on a campus. Password
+    # guessing is still limited per account.
+    echo "rc_login: {address: {per_second: 0.5, burst_count: 40}}"
+    echo "rc_registration: {per_second: 0.5, burst_count: 40}"
+  fi
   # Lets the server remove a member from a call when their browser closes
   echo "max_event_delay_duration: 24h"
   if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
@@ -59,6 +74,7 @@ sso:
   client_whitelist:
     - 'http://localhost:5181/'
 YAML
+    [ -z "$public_url" ] || echo "    - '$public_url/'"
   fi
   echo "$end"
 } >> "$tmp"

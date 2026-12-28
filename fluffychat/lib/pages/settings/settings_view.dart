@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:async/async.dart';
+import 'package:fluffychat/circle/languages/language_dialog.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
@@ -185,6 +186,14 @@ class SettingsView extends StatelessWidget {
                   ),
                 );
               },
+            ),
+            ListTile(
+              leading: const Icon(Icons.language_outlined),
+              title: Text(L10n.of(context).language),
+              onTap: () => showLanguageDialog(
+                context,
+                client: Matrix.of(context).client,
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.format_paint_outlined),

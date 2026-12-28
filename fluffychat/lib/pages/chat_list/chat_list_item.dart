@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/languages/translated_message.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/active_call_indicator.dart';
@@ -319,56 +320,61 @@ class ChatListItem extends StatelessWidget {
                                 future: needLastEventSender
                                     ? lastEvent.fetchSenderUser()
                                     : null,
-                                builder: (context, snapshot) {
-                                  var body = lastEvent?.calcLocalizedBody(
-                                    MatrixLocals(L10n.of(context)),
-                                    hideReply: true,
-                                    hideEdit: true,
-                                    plaintextBody: true,
-                                    removeMarkdown: true,
-                                  );
-                                  if (lastEvent != null &&
-                                      body != null &&
-                                      (!isDirectChat ||
-                                          directChatMatrixId !=
-                                              room.lastEvent?.senderId)) {
-                                    body = L10n.of(context).senderMessage(
-                                      lastEvent.senderId == room.client.userID
-                                          ? L10n.of(context).you
-                                          : snapshot.data?.calcDisplayname() ??
-                                                lastEvent
-                                                    .senderFromMemoryOrFallback
-                                                    .calcDisplayname(),
-                                      body,
+                                builder: (context, snapshot) => TranslationBuilder(
+                                  lastEvent,
+                                  builder: (context, translation) {
+                                    var body =
+                                        translation ??
+                                        lastEvent?.calcLocalizedBody(
+                                          MatrixLocals(L10n.of(context)),
+                                          hideReply: true,
+                                          hideEdit: true,
+                                          plaintextBody: true,
+                                          removeMarkdown: true,
+                                        );
+                                    if (lastEvent != null &&
+                                        body != null &&
+                                        (!isDirectChat ||
+                                            directChatMatrixId !=
+                                                room.lastEvent?.senderId)) {
+                                      body = L10n.of(context).senderMessage(
+                                        lastEvent.senderId == room.client.userID
+                                            ? L10n.of(context).you
+                                            : snapshot.data?.calcDisplayname() ??
+                                                  lastEvent
+                                                      .senderFromMemoryOrFallback
+                                                      .calcDisplayname(),
+                                        body,
+                                      );
+                                    }
+                                    return Text(
+                                      room.membership == Membership.invite
+                                          ? room
+                                                    .getState(
+                                                      EventTypes.RoomMember,
+                                                      room.client.userID!,
+                                                    )
+                                                    ?.content
+                                                    .tryGet<String>('reason') ??
+                                                (isDirectChat
+                                                    ? L10n.of(
+                                                        context,
+                                                      ).newChatRequest
+                                                    : L10n.of(
+                                                        context,
+                                                      ).inviteGroupChat)
+                                          : body ?? L10n.of(context).noMessagesYet,
+                                      softWrap: false,
+                                      maxLines: room.notificationCount >= 1 ? 2 : 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        decoration: room.lastEvent?.redacted == true
+                                            ? TextDecoration.lineThrough
+                                            : null,
+                                      ),
                                     );
-                                  }
-                                  return Text(
-                                    room.membership == Membership.invite
-                                        ? room
-                                                  .getState(
-                                                    EventTypes.RoomMember,
-                                                    room.client.userID!,
-                                                  )
-                                                  ?.content
-                                                  .tryGet<String>('reason') ??
-                                              (isDirectChat
-                                                  ? L10n.of(
-                                                      context,
-                                                    ).newChatRequest
-                                                  : L10n.of(
-                                                      context,
-                                                    ).inviteGroupChat)
-                                        : body ?? L10n.of(context).noMessagesYet,
-                                    softWrap: false,
-                                    maxLines: room.notificationCount >= 1 ? 2 : 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      decoration: room.lastEvent?.redacted == true
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                    ),
-                                  );
-                                },
+                                  },
+                                ),
                               ),
                       ),
                       const SizedBox(width: 8),

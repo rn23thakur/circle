@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/circle/expenses/ledger_store.dart';
 import 'package:fluffychat/circle/expenses/ledger_tiles.dart';
+import 'package:fluffychat/circle/vault/vault_store.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_details/chat_details.dart';
@@ -334,6 +335,18 @@ class ChatDetailsView extends StatelessWidget {
                     initiallyExpanded: true,
                     children: [
                       if (LedgerStore.isSupported(room)) LedgerTiles(room),
+                      if (GroupVault.isSupported(room))
+                        ListTile(
+                          title: Text(L10n.of(context).vault),
+                          subtitle: Text(L10n.of(context).vaultDescription),
+                          leading: CircleAvatar(
+                            backgroundColor: theme.colorScheme.surfaceContainer,
+                            foregroundColor: iconColor,
+                            child: const Icon(Icons.lock_outlined),
+                          ),
+                          trailing: const Icon(Icons.chevron_right_outlined),
+                          onTap: () => context.push('/rooms/vault/${room.id}'),
+                        ),
                       ListTile(
                         title: Text(L10n.of(context).wishlist),
                         subtitle: Text(L10n.of(context).wishlistDescription),

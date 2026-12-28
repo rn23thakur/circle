@@ -5,6 +5,8 @@
   const embedded = window.parent !== window && token !== ''
   const pending = new Map()
   const listeners = new Set()
+  const stringsUrl = new URL('strings/', document.currentScript.src)
+  let strings = {}
   let nextId = 1
 
   window.addEventListener('message', (e) => {
@@ -44,6 +46,7 @@
         challenge: { id: 'preview', title: document.title }, group: { id: '!preview', name: 'Preview group' },
         me: previewUser, bot: previewBot, darkMode: matchMedia('(prefers-color-scheme: dark)').matches,
         code: new URLSearchParams(location.search).get('code'),
+        language: new URLSearchParams(location.search).get('language') ?? 'en',
       }
       case 'getHistory': return []
       case 'send': case 'sendVoice': return receive()
@@ -52,6 +55,13 @@
       case 'stopRecording': return { base64: '', mimeType: 'audio/webm' }
       default: throw new Error('Not available in preview')
     }
+  }
+
+  /** Texts in the user's language. What isn't translated yet stays English. */
+  async function loadStrings(language) {
+    const load = (code) => fetch(new URL(`${code}.json`, stringsUrl)).then((r) => (r.ok ? r.json() : {}), () => ({}))
+    const [english, own] = await Promise.all([load('en'), language === 'en' ? {} : load(language)])
+    strings = { ...english, ...own }
   }
 
   const toBase64 = (blob) => new Promise((resolve, reject) => {
@@ -68,8 +78,16 @@
     async ready() {
       const context = await call('getContext')
       document.documentElement.dataset.theme = context.darkMode ? 'dark' : 'light'
+      context.language ??= 'en'
+      document.documentElement.lang = context.language
+      await loadStrings(context.language)
+      for (const element of document.querySelectorAll('[data-t]')) element.textContent = Circle.t(element.dataset.t)
       return context
     },
+
+    /** The text for `key` in sdk/strings/, for example t('shared', { group: 'Family' }). */
+    t: (key, values = {}) =>
+      (strings[key] ?? key).replace(/\{(\w+)\}/g, (code, name) => values[name] ?? code),
 
     /** Earlier messages of this challenge in this group, oldest first. */
     getHistory: () => call('getHistory'),

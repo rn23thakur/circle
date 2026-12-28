@@ -84,7 +84,12 @@ enum AppSettings<T> {
   checkForUpdates<bool>('chat.fluffy.check_for_updates', true),
   lastUpdateCheckDate<String>('chat.fluffy.last_update_check_date', ''),
   fallbackLiveKitInstance<String>('chat.fluffy.fallback_live_kit_instance', ''),
-  roomCreationMaxInvite<int>('chat.fluffy.room_creation_max_invite', 10);
+  roomCreationMaxInvite<int>('chat.fluffy.room_creation_max_invite', 10),
+
+  /// See lib/circle/languages/. Empty for the language of the device.
+  circleLanguage<String>('circle.language', ''),
+  circleLanguageUnsaved<bool>('circle.language_unsaved', false),
+  translateMessages<bool>('circle.translate_messages', true);
 
   final String key;
   final T _defaultValue;

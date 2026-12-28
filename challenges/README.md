@@ -36,7 +36,8 @@ Load `../sdk/circle.js`, and `../sdk/circle.css` for the Circle look. All of the
 
 | Call | What it does |
 |---|---|
-| `Circle.ready()` | Returns `{ me, group, bot, challenge, darkMode, code }`. Call this first |
+| `Circle.ready()` | Returns `{ me, group, bot, challenge, darkMode, language, code }`. Call this first |
+| `Circle.t(key, values)` | A text from `sdk/strings/` in the player's language, after `ready()`. In HTML, use `data-t="key"` |
 | `Circle.send(data)` | Sends `data` to this challenge's screens in the group, and to the bot. It doesn't show in the chat |
 | `Circle.share(text, data)` | Lets the user pick a group and posts `text` there, with a button that opens this challenge |
 | `Circle.onMessage(fn)` | Runs `fn` for each new message of this challenge |
@@ -47,6 +48,21 @@ Load `../sdk/circle.js`, and `../sdk/circle.css` for the Circle look. All of the
 | `Circle.inviteBot()` | Invites the Circle bot to the group |
 
 A message looks like `{ id, sender, fromBot, time, data }`.
+
+## Languages
+
+Challenges ship in all ten languages of the app: English, Hindi, Marathi, Bengali, Punjabi, Gujarati, Tamil, Telugu, Kannada and Malayalam.
+
+1. Put your texts in `sdk/strings/en.json`, also `photo-hunt.title` and `photo-hunt.description` for the list in the app. Texts of the bot start with `bot.` and come from `TEXTS` in `circle-backend/challenges/game.py`.
+2. Run `./scripts/make-languages.sh games` before deploying. It writes the other files with Sarvam and keeps what you corrected by hand.
+
+To see a language in preview mode, add `?language=hi` to the address.
+
+## Games with scores
+
+`sdk/game.js` has what Circle's own games share: rounds, recording, results, leaderboards, sharing and group battles. A game adds its `#play` card and calls `startGame`. `name-it` is the shortest example. The bot's half is `circle-backend/challenges/game.py`: make a subclass of `Game` with `create` and `judge`, and add it to `main.py`, `TITLES` and `index.json`.
+
+"This week" adds up each player's best score of the week in every game, so all games score from 0 to 100.
 
 ## Sharing
 

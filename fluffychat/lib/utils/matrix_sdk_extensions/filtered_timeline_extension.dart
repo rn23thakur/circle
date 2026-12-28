@@ -62,5 +62,7 @@ extension IsStateExtension on Event {
   bool get isKnownHiddenStates =>
       // circle.event: the user's own events, see EventStore
       {PollEventContent.responseType, 'circle.event'}.contains(type) ||
+      // documents show in the vault, not in the chat
+      type.startsWith('circle.vault.') ||
       type.startsWith('m.key.verification.');
 }

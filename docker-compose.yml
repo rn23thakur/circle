@@ -44,9 +44,10 @@ services:
       - livekit
       - circle-local
     environment:
-      LIVEKIT_URL: ws://localhost:7880
-      LIVEKIT_KEY: circle
-      LIVEKIT_SECRET: ${LIVEKIT_SECRET:-}
+      # With LiveKit Cloud in .env, calls also work from other computers
+      LIVEKIT_URL: ${LIVEKIT_CLOUD_URL:-ws://localhost:7880}
+      LIVEKIT_KEY: ${LIVEKIT_CLOUD_KEY:-circle}
+      LIVEKIT_SECRET: ${LIVEKIT_CLOUD_SECRET:-${LIVEKIT_SECRET:-}}
       LIVEKIT_FULL_ACCESS_HOMESERVERS: circle.local
       # circle-local has a self-signed certificate. Local development only.
       LIVEKIT_INSECURE_SKIP_VERIFY_TLS: YES_I_KNOW_WHAT_I_AM_DOING
@@ -82,7 +83,39 @@ services:
     restart: on-failure
     environment:
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
-      LIVEKIT_SECRET: ${LIVEKIT_SECRET:-}
+      LIVEKIT_SECRET: ${LIVEKIT_CLOUD_SECRET:-${LIVEKIT_SECRET:-}}
+
+  # Sorts documents in the vault into folders. Stops by itself without the Sarvam key.
+  vault:
+    build: ./circle-backend
+    command: python vault.py
+    restart: on-failure
+    depends_on:
+      - synapse
+    environment:
+      HOMESERVER_URL: http://synapse:8008
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+
+  # Translates chat messages. Stops by itself without the Sarvam key.
+  translate:
+    build: ./circle-backend
+    command: python translate.py
+    restart: on-failure
+    depends_on:
+      - synapse
+    environment:
+      HOMESERVER_URL: http://synapse:8008
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+
+  # A temporary public link to the app. Only runs with ./scripts/share.sh
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [share]
+    command: tunnel --no-autoupdate --url http://fluffychat:80
+    # Every start gives a new link, so don't start again without the script
+    restart: "no"
+    depends_on:
+      - fluffychat
 
 volumes:
   circle_backend_data:

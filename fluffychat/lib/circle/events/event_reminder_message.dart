@@ -5,6 +5,7 @@
 import 'package:fluffychat/circle/events/circle_event.dart';
 import 'package:fluffychat/circle/events/event_dialog.dart';
 import 'package:fluffychat/circle/events/event_store.dart';
+import 'package:fluffychat/circle/languages/translated_message.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/stream_extension.dart';
@@ -39,7 +40,13 @@ class EventReminderMessage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TranslatedMessage(
+    event,
+    textColor: textColor,
+    builder: (translation) => _build(context, translation ?? event.body),
+  );
+
+  Widget _build(BuildContext context, String text) {
     final client = event.room.client;
     final store = EventStore(client);
     return Padding(
@@ -56,7 +63,7 @@ class EventReminderMessage extends StatelessWidget {
               Icon(Icons.event_outlined, color: textColor, size: 28),
               Flexible(
                 child: Text(
-                  event.body,
+                  text,
                   style: TextStyle(
                     color: textColor,
                     fontSize: AppConfig.messageFontSize,

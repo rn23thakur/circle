@@ -1,0 +1,40 @@
+/* The parts that sdk/game.js adds to every game: recording, result and leaderboards. */
+#result { justify-items: center; text-align: center; }
+#comment { font-size: 20px; font-weight: 600; }
+.score { position: relative; width: 144px; height: 144px; display: grid; place-items: center; }
+.score svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.score circle { fill: none; stroke: var(--border); stroke-width: 12; }
+#ring { stroke: var(--text); stroke-dasharray: 0 100; transition: stroke-dasharray .6s cubic-bezier(.65, 0, .35, 1); }
+@media (prefers-reduced-motion: reduce) { #ring { transition: none; } }
+#points { font-size: 32px; font-weight: 700; line-height: 1; }
+#record { min-height: 64px; font-size: 18px; }
+#record.recording { background: var(--error); border-color: var(--error); color: var(--bg); }
+/* Rings spread from the button while the microphone is on */
+#record { position: relative; }
+#record.recording::before, #record.recording::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  border: 2px solid var(--error); animation: ripple 2.4s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+#record.recording::after { animation-delay: 1.2s; }
+@keyframes ripple { from { opacity: .8; } to { inset: -16px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #record::before, #record::after { animation: none !important; } }
+ol { margin: 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+li:first-child { border: 0; }
+li small { display: block; color: var(--muted); }
+li.mine span { font-weight: 700; }
+li.mine small { font-weight: 400; }
+.tabs button { min-height: 0; padding: 6px 14px; font-size: 14px; }
+.tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.boards { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+#code { font-size: 32px; font-weight: 700; letter-spacing: .15em; user-select: all; }
+#join-code { flex: 1; min-width: 0; width: 140px; cursor: text; text-transform: uppercase; }
+#join-code::placeholder { text-transform: none; color: var(--muted); }
+form { margin: 0; }
+li span { overflow-wrap: anywhere; flex: 1; }
+li .place { flex: none; width: 24px; text-align: center; }
+@media (min-width: 900px) {
+  #play { padding: 32px; gap: 20px; }
+  .score { width: 200px; height: 200px; }
+  #points { font-size: 44px; }
+}

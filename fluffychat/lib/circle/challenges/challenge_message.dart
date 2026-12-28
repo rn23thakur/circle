@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/circle/challenges/challenge.dart';
+import 'package:fluffychat/circle/languages/translated_message.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
@@ -52,7 +53,13 @@ class ChallengeMessage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => TranslatedMessage(
+    event,
+    textColor: textColor,
+    builder: (translation) => _build(context, translation ?? event.body),
+  );
+
+  Widget _build(BuildContext context, String text) {
     final link = _link;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -62,7 +69,7 @@ class ChallengeMessage extends StatelessWidget {
         spacing: 12,
         children: [
           Text(
-            event.body,
+            text,
             style: TextStyle(
               color: textColor,
               fontSize: AppConfig.messageFontSize,

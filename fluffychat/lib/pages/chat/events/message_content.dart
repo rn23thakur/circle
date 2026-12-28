@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
 import '../../../circle/events/event_reminder_message.dart';
+import '../../../circle/languages/translated_message.dart';
 import '../../../config/app_config.dart';
 import '../../../utils/event_checkbox_extension.dart';
 import '../../../utils/platform_infos.dart';
@@ -178,39 +179,49 @@ class MessageContent extends StatelessWidget {
             if (event.isEventReminder) {
               return EventReminderMessage(event, textColor: textColor);
             }
-            var html = AppSettings.renderHtml.value && event.isRichMessage
-                ? event.formattedText
-                : event
-                      .calcUnlocalizedBody(hideReply: true)
-                      .replaceAll('<', '&lt;')
-                      .replaceAll('>', '&gt;');
-            if (event.messageType == MessageTypes.Emote) {
-              html = '* $html';
-            }
-
             final bigEmotes =
                 !event.isRichMessage && bigEmojis.contains(event.body);
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: HtmlMessage(
-                html: html,
-                textColor: textColor,
-                room: event.room,
-                fontSize: AppConfig.messageFontSize * (bigEmotes ? 5 : 1),
-                linkStyle: TextStyle(
-                  color: linkColor,
-                  fontSize: AppConfig.messageFontSize,
-                  decoration: TextDecoration.underline,
-                  decorationColor: linkColor,
-                ),
-                onOpen: (url) => UrlLauncher(context, url.url).launchUrl(),
-                eventId: event.eventId,
-                checkboxCheckedEvents: event.aggregatedEvents(
-                  timeline,
-                  EventCheckboxRoomExtension.relationshipType,
-                ),
-              ),
+            String escape(String text) =>
+                text.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+            return TranslatedMessage(
+              event,
+              textColor: textColor,
+              builder: (translation) {
+                var html = translation != null
+                    ? escape(translation)
+                    : AppSettings.renderHtml.value && event.isRichMessage
+                    ? event.formattedText
+                    : escape(event.calcUnlocalizedBody(hideReply: true));
+                if (event.messageType == MessageTypes.Emote) {
+                  html = '* $html';
+                }
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: HtmlMessage(
+                    html: html,
+                    textColor: textColor,
+                    room: event.room,
+                    fontSize: AppConfig.messageFontSize * (bigEmotes ? 5 : 1),
+                    linkStyle: TextStyle(
+                      color: linkColor,
+                      fontSize: AppConfig.messageFontSize,
+                      decoration: TextDecoration.underline,
+                      decorationColor: linkColor,
+                    ),
+                    onOpen: (url) => UrlLauncher(context, url.url).launchUrl(),
+                    eventId: event.eventId,
+                    checkboxCheckedEvents: event.aggregatedEvents(
+                      timeline,
+                      EventCheckboxRoomExtension.relationshipType,
+                    ),
+                  ),
+                );
+              },
             );
         }
       case ledgerType:

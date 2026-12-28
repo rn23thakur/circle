@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:fluffychat/circle/challenges/challenge_group_page.dart';
 import 'package:fluffychat/circle/challenges/challenge_player_page.dart';
 import 'package:fluffychat/circle/challenges/challenges_page.dart';
+import 'package:fluffychat/circle/vault/vault_page.dart';
 import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/circle/events/event_form_page.dart';
 import 'package:fluffychat/circle/events/events_page.dart';
@@ -245,6 +246,30 @@ abstract class AppRoutes {
                     EventFormPage(
                       key: ValueKey(state.uri),
                       eventId: state.pathParameters['eventid'],
+                    ),
+                  ),
+                  redirect: loggedOutRedirect,
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'vault',
+              pageBuilder: (context, state) => defaultPageBuilder(
+                context,
+                state,
+                VaultPage(folder: state.uri.queryParameters['folder']),
+              ),
+              redirect: loggedOutRedirect,
+              routes: [
+                GoRoute(
+                  path: ':groupid',
+                  pageBuilder: (context, state) => defaultPageBuilder(
+                    context,
+                    state,
+                    VaultPage(
+                      key: ValueKey(state.pathParameters['groupid']),
+                      groupId: state.pathParameters['groupid'],
+                      folder: state.uri.queryParameters['folder'],
                     ),
                   ),
                   redirect: loggedOutRedirect,
