@@ -1,5 +1,7 @@
 # HTTPS for the deployed server. Caddy gets the certificates by itself.
 {$DOMAIN} {
+	# The app is one large file: compressed, it is about a quarter of the size
+	encode zstd gzip
 	reverse_proxy fluffychat:80
 }
 

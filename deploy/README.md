@@ -27,3 +27,7 @@ A push to `main` builds the two images on GitHub, then runs `deploy.sh` on the s
 ## Change a secret
 
 Edit your local `.env`, run `deploy/push-secrets.sh` again, then run the **Deploy** workflow from the Actions tab.
+
+## Alerts
+
+CloudWatch alarms (server down, CPU, memory, disk) email through the SNS topic `circle-alerts`, and an AWS Budget emails as credit use grows. Memory and disk use need `deploy/setup-monitoring.sh`, run once on the server, and `cloudwatch:PutMetricData` on its role.
