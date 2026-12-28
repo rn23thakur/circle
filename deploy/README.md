@@ -1,6 +1,6 @@
 # Deployment
 
-Circle runs on one ARM EC2 server in `ap-south-1`, with Docker Compose.
+Circle runs on one Intel/AMD EC2 server in `ap-south-1`, with Docker Compose.
 
 | Address | Goes to |
 |---|---|
@@ -14,10 +14,10 @@ A push to `main` builds the two images on GitHub, then runs `deploy.sh` on the s
 
 ## One-time setup
 
-1. **Server:** Ubuntu ARM (`t4g.small`, 30 GB) with an Elastic IP, Docker with Compose, `git`, `jq`, `openssl` and the AWS CLI. Clone this repo to `/opt/circle`.
+1. **Server:** Ubuntu x86_64 (`m7i-flex.large`, 30 GB) with an Elastic IP, Docker with Compose, `git`, `jq`, `openssl` and the AWS CLI. Clone this repo to `/opt/circle`.
 2. **Firewall:** allow 80/tcp, 443/tcp, 7881/tcp and 7882/udp. SSH is not needed.
 3. **Server's IAM role:** `AmazonSSMManagedInstanceCore`, plus `ssm:GetParametersByPath` on `/circle/env/`.
-4. **GitHub's IAM role:** trusts GitHub's OIDC provider for `repo:rn23thakur/circle:ref:refs/heads/main` only. It may run `AWS-RunShellScript` on this server and read the result.
+4. **GitHub's IAM role:** trusts GitHub's OIDC provider for `repo:rn23thakur@200852898/circle@1511130304:ref:refs/heads/main` only. It may run `AWS-RunShellScript` on this server and read the result.
 5. **DNS:** `A` records for `circle`, `matrix.circle`, `rtc.circle` and `livekit.circle`, all pointing to the Elastic IP.
 6. **Auth0:** allow the callback URL `https://matrix.circle.aryanthakur.tech/_synapse/client/oidc/callback`, and turn off signups so only the people you add can join.
 7. **Settings:** `deploy/push-secrets.sh circle.aryanthakur.tech <elastic-ip>`
