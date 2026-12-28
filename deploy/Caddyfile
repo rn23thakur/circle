@@ -1,0 +1,26 @@
+# HTTPS for the deployed server. Caddy gets the certificates by itself.
+{$DOMAIN} {
+	# The app is one large file: compressed, it is about a quarter of the size
+	encode zstd gzip
+	reverse_proxy fluffychat:80
+}
+
+matrix.{$DOMAIN} {
+	# Only what apps need. The admin API stays private.
+	@api path /_matrix/* /_synapse/client/*
+	handle @api {
+		reverse_proxy synapse:8008
+	}
+	handle {
+		respond 404
+	}
+}
+
+# lk-jwt-service shares livekit's network
+rtc.{$DOMAIN} {
+	reverse_proxy livekit:8080
+}
+
+livekit.{$DOMAIN} {
+	reverse_proxy livekit:7880
+}

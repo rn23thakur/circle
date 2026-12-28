@@ -28,6 +28,30 @@ client_secret=$(read_env OIDC_CLIENT_SECRET)
 public_url=$(read_env PUBLIC_URL)
 cloud_url=$(read_env LIVEKIT_CLOUD_URL)
 
+# Where browsers reach Synapse, the call token service and the app:
+# - PUBLIC_URL: the temporary link, one address for everything
+# - DOMAIN: a server with one subdomain per service, see docker-compose.prod.yml
+# - PUBLIC_HOST: other devices over HTTPS, one port per service
+# - none of them: this computer only
+domain=$(read_env DOMAIN)
+public_host=$(read_env PUBLIC_HOST)
+if [ -n "$public_url" ]; then
+  homeserver_url=$public_url
+  rtc_url=${cloud_url:+$public_url/livekit/jwt}
+  app_url=$public_url
+elif [ -n "$domain" ]; then
+  homeserver_url="https://matrix.$domain"
+  rtc_url="https://rtc.$domain"
+  app_url="https://$domain"
+else
+  scheme=http
+  [ -z "$public_host" ] || scheme=https
+  base="$scheme://${public_host:-localhost}"
+  homeserver_url="$base:8008"
+  rtc_url="$base:8090"
+  app_url="$base:5181"
+fi
+
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
@@ -35,7 +59,7 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
 [ -z "$(tail -c 1 "$tmp")" ] || echo >> "$tmp"
 {
   echo "$begin"
-  echo "public_baseurl: '${public_url:-http://localhost:8008}/'"
+  echo "public_baseurl: '$homeserver_url/'"
   # Profiles hold personal wishlists: show them only to people who share a group
   echo "require_auth_for_profile_requests: true"
   echo "limit_profile_requests_to_users_who_share_rooms: true"
@@ -43,11 +67,9 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
   echo "rc_message: {per_second: 2, burst_count: 30}"
   # Calls. FluffyChat reads this url as the token service (lk-jwt-service).
   echo "experimental_features: {msc4143_enabled: true}"
-  if [ -z "$public_url" ]; then
-    echo "matrix_rtc: {transports: [{type: m.livekit, url: 'http://localhost:8090'}]}"
-  elif [ -n "$cloud_url" ]; then
-    echo "matrix_rtc: {transports: [{type: m.livekit, url: '$public_url/livekit/jwt'}]}"
-  fi # else no call button: others can't reach the LiveKit server on this computer
+  # Without a url there is no call button: people with the link can't reach the
+  # LiveKit server on this computer
+  [ -z "$rtc_url" ] || echo "matrix_rtc: {transports: [{type: m.livekit, url: '$rtc_url'}]}"
   if [ -n "$public_url" ]; then
     # New people start in a group instead of an empty app
     echo "auto_join_rooms: ['#circle-testers:circle.local']"
@@ -74,7 +96,7 @@ sso:
   client_whitelist:
     - 'http://localhost:5181/'
 YAML
-    [ -z "$public_url" ] || echo "    - '$public_url/'"
+    [ "$app_url" = 'http://localhost:5181' ] || echo "    - '$app_url/'"
   fi
   echo "$end"
 } >> "$tmp"

@@ -1,0 +1,40 @@
+# The deployed server: HTTPS on subdomains of DOMAIN, and images built by
+# GitHub Actions. Used through COMPOSE_FILE in the server's .env, see
+# deploy/README.md.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates, kept so they are not requested again on every deploy
+      - caddy_data:/data
+
+  fluffychat:
+    image: ghcr.io/rn23thakur/circle-web:${IMAGE_TAG:-latest}
+    environment:
+      HOMESERVER_PUBLIC_URL: https://matrix.${DOMAIN}
+
+  lk-jwt-service:
+    environment:
+      LIVEKIT_URL: wss://livekit.${DOMAIN}
+
+  circle-backend:
+    image: ghcr.io/rn23thakur/circle-backend:${IMAGE_TAG:-latest}
+
+  captions:
+    image: ghcr.io/rn23thakur/circle-backend:${IMAGE_TAG:-latest}
+
+  vault:
+    image: ghcr.io/rn23thakur/circle-backend:${IMAGE_TAG:-latest}
+
+  translate:
+    image: ghcr.io/rn23thakur/circle-backend:${IMAGE_TAG:-latest}
+
+volumes:
+  caddy_data:

@@ -977,5 +977,6 @@
   "paidByNames": "{names} द्वारा पेड",
   "start": "शुरू करें",
   "pastExpenses": "पिछले खर्च",
-  "countSettled": "{count} सेटल हो गया"
+  "countSettled": "{count} सेटल हो गया",
+  "vault": "वॉल्ट"
 }
