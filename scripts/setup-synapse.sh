@@ -17,6 +17,19 @@ if ! grep -qs '^LIVEKIT_SECRET=.' .env; then
   printf '\nLIVEKIT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
 fi
 
+# Web Push: notifications while Circle is closed. Sygnal sends them, signed with a key
+# that is made once. Browsers get its public half, see push.json in nginx/app.conf
+mkdir -p sygnal-data
+vapid=sygnal-data/private_key.pem
+[ -f "$vapid" ] || openssl ecparam -name prime256v1 -genkey -noout -out "$vapid"
+public_key=$(openssl ec -in "$vapid" -pubout -outform DER 2>/dev/null | tail -c 65 |
+  openssl base64 -A | tr '+/' '-_' | tr -d '=')
+if ! grep -qsx "WEB_PUSH_PUBLIC_KEY=$public_key" .env; then
+  # .env may not end with a newline
+  [ -z "$(tail -c 1 .env 2>/dev/null)" ] || echo >> .env
+  echo "WEB_PUSH_PUBLIC_KEY=$public_key" >> .env
+fi
+
 read_env() {
   [ -f .env ] || return 0
   sed -n "s/^$1=//p" .env | tail -n 1 | tr -d "\r\"'"
@@ -52,6 +65,52 @@ else
   app_url="$base:5181"
 fi
 
+# Push services write here if something is wrong with what we send
+contact=$(read_env PUSH_CONTACT_EMAIL)
+cat > sygnal-data/sygnal.yaml <<YAML
+apps:
+  app.circle.web:
+    type: webpush
+    vapid_private_key: /sygnal-data/private_key.pem
+    vapid_contact_email: '${contact:-admin@${domain:-example.com}}'
+    # Only the browsers' push services, whatever an app asks for
+    allowed_endpoints:
+      - fcm.googleapis.com
+      - updates.push.services.mozilla.com
+      - '*.notify.windows.com'
+      - web.push.apple.com
+http:
+  bind_addresses: ['0.0.0.0']
+  port: 5000
+log:
+  setup:
+    version: 1
+    formatters:
+      plain: {format: '%(asctime)s %(name)s %(levelname)s %(message)s'}
+    handlers:
+      out: {class: logging.StreamHandler, formatter: plain}
+    root: {handlers: [out], level: INFO}
+    disable_existing_loggers: false
+YAML
+
+# The made-up family of scripts/demo.sh: lets it date its chat history, and only act
+# for the demo-* accounts
+demo_token=$(read_env DEMO_TOKEN)
+if [ -n "$demo_token" ]; then
+  cat > synapse-data/demo-appservice.yaml <<YAML
+id: circle-demo
+url: null
+as_token: '$demo_token'
+hs_token: '$(openssl rand -hex 32)'
+sender_localpart: circle-demo
+rate_limited: false
+namespaces:
+  users:
+    - {exclusive: false, regex: '@demo-.*'}
+YAML
+  chmod 644 synapse-data/demo-appservice.yaml
+fi
+
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
@@ -80,6 +139,9 @@ sed "/^$begin\$/,/^$end\$/d" "$config" > "$tmp"
   fi
   # Lets the server remove a member from a call when their browser closes
   echo "max_event_delay_duration: 24h"
+  # Synapse refuses to call private addresses, except Sygnal's (docker-compose.yml)
+  echo "ip_range_whitelist: ['172.31.250.10/32']"
+  [ -z "$demo_token" ] || echo "app_service_config_files: ['/data/demo-appservice.yaml']"
   if [ -n "$issuer" ] && [ -n "$client_id" ] && [ -n "$client_secret" ]; then
     cat <<YAML
 oidc_providers:

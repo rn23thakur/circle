@@ -1,0 +1,17 @@
+{
+  "send_hour": 10,
+  "window_days": 7,
+  "baseline_weeks": 4,
+  "min_history_days": 14,
+  "min_baseline": 4,
+  "quiet_below": 0.4,
+  "group_quiet_below": 0.5,
+  "friends": 2,
+  "cooldown_days": 7,
+  "daily_cap": 10,
+  "weights": {"text": 2, "reply": 3, "voice": 4, "media": 3, "game": 3, "reaction": 1},
+  "direct_strength": 10,
+  "indirect_strength": 1,
+  "conversation_minutes": 30,
+  "decay_per_month": 0.1
+}

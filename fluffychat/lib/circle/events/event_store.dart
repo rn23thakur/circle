@@ -110,6 +110,11 @@ class EventStore {
     }
   }
 
+  /// The private chat with the bot, if there is one already.
+  Room? get botChat => _chats.firstOrNull;
+
+  Future<Room> createBotChat() async => botChat ?? await _createChat();
+
   Future<Room> _createChat() async {
     final roomId = await client.createRoom(
       invite: [_botId],

@@ -1,9 +1,10 @@
-"""Circle backend: the bot that runs challenges and reminds people of events."""
+"""Circle backend: the bot that runs challenges, reminds people of events and nudges them."""
 
 import logging
 import os
 import sys
 import time
+from functools import partial
 
 import httpx
 
@@ -12,6 +13,7 @@ from challenges.quick_quiz import QuickQuiz
 from challenges.tongue_twister import TongueTwister
 from events import Events
 from matrix_bot import MatrixBot
+from nudges import Nudges, on_state
 from sarvam import Sarvam
 from scores import Scores
 
@@ -37,6 +39,7 @@ def main() -> None:
     sarvam = Sarvam()
     games = [game(sarvam, scores) for game in (TongueTwister, NameIt, QuickQuiz)]
     events = Events(scores, sarvam.chat)
+    nudges = Nudges(scores, events, partial(sarvam.chat, temperature=0.4))
 
     def on_activity(bot, room_id: str, event: dict) -> None:
         for game in games:  # each one only takes its own
@@ -46,6 +49,7 @@ def main() -> None:
         for game in games:
             game.on_tick(bot)
         events.on_tick(bot)
+        nudges.on_tick(bot)
 
     while True:
         try:
@@ -59,7 +63,7 @@ def main() -> None:
         except httpx.HTTPError as error:
             log.warning("Waiting for Synapse: %s", error)
         time.sleep(3)
-    bot.run(on_activity, events.on_event, on_tick)
+    bot.run(on_activity, on_state(events, nudges), on_tick)
 
 
 if __name__ == "__main__":

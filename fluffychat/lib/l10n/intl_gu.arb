@@ -985,5 +985,10 @@
   "paidByNames": "{names} દ્વારા ચૂકવેલ",
   "start": "શરૂ કરો",
   "pastExpenses": "ભૂતકાળના ખર્ચાઓ",
-  "countSettled": "{count} સેટલ કરેલ"
+  "countSettled": "{count} સેટલ કરેલ",
+  "circleNudges": "સંપર્કમાં રહેવા માટે યાદ અપાવવું",
+  "circleNudgesDescription": "ક્યારેક એકબીજા સાથે વાત કરવાની ખાનગી યાદ. Circle બોટ તમારા ગ્રુપમાં જોડાય છે અને જુએ છે કે કોણ ક્યારે લખે છે.",
+  "circlePush": "Circle બંધ હોય ત્યારે પણ નોટિફિકેશન",
+  "circlePushDescription": "ટેબ બંધ હોય તો પણ સંદેશા આ બ્રાઉઝરમાં પહોંચશે.",
+  "circlePushUnavailable": "ચાલુ કરી શકાયું નહીં. તપાસો કે તમારું બ્રાઉઝર નોટિફિકેશનની મંજૂરી આપે છે."
 }

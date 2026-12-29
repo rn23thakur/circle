@@ -64,6 +64,32 @@ class IntroPage extends StatelessWidget {
           PopupMenuButton(
             useRootNavigator: true,
             itemBuilder: (_) => [
+              // Accounts with a password, such as those of scripts/demo.sh.
+              // The buttons below go to the sign-in provider instead
+              if (hasPresetHomeserver)
+                PopupMenuItem(
+                  onTap: isLoading
+                      ? null
+                      : () async {
+                          final path = GoRouterState.of(context).uri.path;
+                          final client = await Matrix.of(
+                            context,
+                          ).getLoginClient();
+                          await client.checkHomeserver(
+                            Uri.parse(AppSettings.presetHomeserver.value),
+                          );
+                          if (!context.mounted) return;
+                          context.go('$path/login', extra: client);
+                        },
+                  child: Row(
+                    mainAxisSize: .min,
+                    spacing: 12,
+                    children: [
+                      const Icon(Icons.password_outlined),
+                      Text(L10n.of(context).loginWithMatrixId),
+                    ],
+                  ),
+                ),
               PopupMenuItem(
                 onTap: isLoading ? null : () => restoreBackupFlow(context),
                 child: Row(

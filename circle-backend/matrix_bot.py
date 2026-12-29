@@ -12,6 +12,7 @@ log = logging.getLogger("matrix")
 # The type of events between challenge screens and the bot, and the field with their data
 ACTIVITY = "circle.challenge"
 EVENT = "circle.event"  # see events.py
+STATE_TYPES = (EVENT, "circle.nudges")  # what people change in the app, see nudges.py
 MAX_FILE_BYTES = 10 * 1024 * 1024
 ENCRYPTED_NOTICE = (
     "Hi! This group is encrypted, so I can't read its messages. "
@@ -37,12 +38,12 @@ class MatrixBot:
         response.raise_for_status()
         return response.json()
 
-    def login(self) -> None:
+    def login(self, device_id: str = "CIRCLEBOT") -> None:
         data = self.request("POST", "/_matrix/client/v3/login", json={
             "type": "m.login.password",
             "identifier": {"type": "m.id.user", "user": self.username},
             "password": self.password,
-            "device_id": "CIRCLEBOT",
+            "device_id": device_id,
         })  # fmt: skip
         self.user_id = data["user_id"]
         self.http.headers["Authorization"] = f"Bearer {data['access_token']}"
@@ -60,6 +61,9 @@ class MatrixBot:
         path = f"/_matrix/client/v3/rooms/{quote(room_id)}/joined_members"
         joined = self.request("GET", path)["joined"]
         return {user: info for user, info in joined.items() if user != self.user_id}
+
+    def joined_rooms(self) -> list[str]:
+        return self.request("GET", "/_matrix/client/v3/joined_rooms")["joined_rooms"]
 
     def room_type(self, room_id: str) -> str | None:
         path = f"/_matrix/client/v3/rooms/{quote(room_id)}/state/m.room.create"
@@ -159,7 +163,7 @@ class MatrixBot:
         since = self.store.get_setting("next_batch")
         params = {
             "timeout": timeout_ms if since else 0,
-            "filter": json.dumps({"room": {"timeline": {"limit": 50, "types": [ACTIVITY, EVENT]}}}),
+            "filter": json.dumps({"room": {"timeline": {"limit": 50, "types": [ACTIVITY, *STATE_TYPES]}}}),
         }  # fmt: skip
         if since:
             params["since"] = since
@@ -174,13 +178,13 @@ class MatrixBot:
         for room_id, room in rooms.get("join", {}).items():
             # An event can also be part of the state, e.g. in a chat we just joined
             for event in [
-                *(e for e in room.get("state", {}).get("events", []) if e["type"] == EVENT),
+                *(e for e in room.get("state", {}).get("events", []) if e["type"] in STATE_TYPES),
                 *room.get("timeline", {}).get("events", []),
             ]:
                 if event["sender"] == self.user_id:
                     continue
                 try:
-                    if event["type"] == EVENT:
+                    if event["type"] in STATE_TYPES:
                         on_event(self, room_id, event)
                     elif since:  # on the very first run, skip old messages
                         on_activity(self, room_id, event)

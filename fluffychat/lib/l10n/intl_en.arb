@@ -3110,5 +3110,10 @@
   "start": "Start",
   "pastExpenses": "Past expenses",
   "countSettled": "{count} settled",
-  "@countSettled": {"placeholders": {"count": {"type": "int"}}}
+  "@countSettled": {"placeholders": {"count": {"type": "int"}}},
+    "circleNudges": "Nudges to keep in touch",
+    "circleNudgesDescription": "Now and then, a private reminder to talk to each other. The Circle bot joins your groups and looks at who writes when.",
+    "circlePush": "Notifications when Circle is closed",
+    "circlePushDescription": "Messages reach this browser even with the tab closed.",
+    "circlePushUnavailable": "Couldn't turn them on. Check that your browser allows notifications."
 }

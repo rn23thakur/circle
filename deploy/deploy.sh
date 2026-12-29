@@ -29,7 +29,7 @@ main() {
   ./scripts/setup-bot.sh
   docker compose up -d --no-build --remove-orphans
   # These read mounted config files only when they start
-  docker compose restart synapse fluffychat caddy
+  docker compose restart synapse sygnal fluffychat caddy
 
   docker image prune --all --force --filter "until=168h" > /dev/null
   docker compose ps

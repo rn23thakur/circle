@@ -983,5 +983,10 @@
   "paidByNames": "{names} ने भरले",
   "start": "सुरू करा",
   "pastExpenses": "मागील खर्च",
-  "countSettled": "{count} सेटल केले"
+  "countSettled": "{count} सेटल केले",
+  "circleNudges": "संपर्कात राहण्यासाठी आठवण",
+  "circleNudgesDescription": "अधूनमधून एकमेकांशी बोलण्याची खाजगी आठवण. Circle बॉट तुमच्या ग्रुपमध्ये सामील होतो आणि कोण कधी लिहिते ते पाहतो.",
+  "circlePush": "Circle बंद असतानाही नोटिफिकेशन",
+  "circlePushDescription": "टॅब बंद असला तरी संदेश या ब्राउझरवर येतील.",
+  "circlePushUnavailable": "सुरू करता आले नाही. तुमचा ब्राउझर नोटिफिकेशनला परवानगी देतो का ते तपासा."
 }

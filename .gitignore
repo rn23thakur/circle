@@ -1,4 +1,5 @@
 synapse-data/
+sygnal-data/
 .env
 .env.*
 !.env.example

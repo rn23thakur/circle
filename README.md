@@ -9,6 +9,8 @@ Family group chat on [Matrix](https://matrix.org): a branded [FluffyChat](https:
 - Group and personal wishlists
 - A vault for documents, your own and one for each group, with a scanner and folders that fill themselves
 - Events such as birthdays and anniversaries, with reminders for the groups and people you choose
+- Nudges to keep in touch: private, opt-in reminders when someone drifts away, see [docs/nudges.md](docs/nudges.md)
+- Notifications with the tab closed (Web Push)
 - Challenges: Tongue Twister, Name It and Quick Quiz, with leaderboards and battles between groups
 - The app and the challenges in ten languages, and incoming messages translated into yours
 
@@ -25,6 +27,16 @@ docker compose up -d --build  # the first build takes a while
 ```
 
 Open http://localhost:5181.
+
+## Nudges and notifications
+
+Both are off until turned on under Settings > Notifications. Run `./scripts/setup-synapse.sh`
+again once to make the Web Push key, then `docker compose up -d --build`.
+
+- Demo with a made-up family: `./scripts/demo.sh` makes four accounts and five weeks of
+  chat. Sign in as one, then `./scripts/demo.sh nudge`
+- Send what is due now: `docker compose exec circle-backend python nudge_now.py`
+- Check that notifications arrive: add `--test @you:circle.local`
 
 ## Other devices
 

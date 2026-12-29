@@ -5,6 +5,7 @@
 
 import 'package:collection/collection.dart';
 import 'package:fluffychat/circle/events/event_store.dart';
+import 'package:fluffychat/circle/nudges/nudge_store.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
@@ -137,6 +138,7 @@ abstract class ClientManager {
         relationshipTypeEventType,
         // The user's own events
         EventStore.eventType,
+        NudgeStore.eventType,
       },
       customImageResizer: PlatformInfos.supportsCustomImageResizer
           ? customImageResizer

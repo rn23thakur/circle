@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/nudges/nudge_settings.dart';
 import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
@@ -76,6 +77,7 @@ class SettingsNotificationsView extends StatelessWidget {
                       title: L10n.of(context).playSoundOnNotification,
                       setting: AppSettings.webNotificationSound,
                     ),
+                  NudgeSettings(client: Matrix.of(context).client),
                   if (pushRules != null)
                     for (final category in pushCategories) ...[
                       ListTile(

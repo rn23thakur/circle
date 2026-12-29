@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS chats (user_id TEXT PRIMARY KEY, room_id TEXT);
 CREATE TABLE IF NOT EXISTS announced (
     event_id TEXT, target TEXT, day TEXT, PRIMARY KEY (event_id, target, day)
 );
+CREATE TABLE IF NOT EXISTS optins (user_id TEXT PRIMARY KEY, language TEXT);
+CREATE TABLE IF NOT EXISTS nudged (user_id TEXT PRIMARY KEY, at REAL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 """
 
@@ -110,6 +112,29 @@ class Scores:
 
     def set_announced(self, event_id: str, target: str, day: str) -> None:
         self.db.execute("INSERT OR IGNORE INTO announced VALUES (?, ?, ?)", (event_id, target, day))
+
+    # Nudges, see nudges.py
+
+    def set_optin(self, user_id: str, enabled: bool, language: str) -> None:
+        if enabled:
+            self.db.execute("INSERT OR REPLACE INTO optins VALUES (?, ?)", (user_id, language))
+        else:
+            self.db.execute("DELETE FROM optins WHERE user_id = ?", (user_id,))
+
+    def optins(self) -> dict[str, str]:
+        """Who wants nudges, and in which language."""
+        rows = self.db.execute("SELECT user_id, language FROM optins")
+        return {row["user_id"]: row["language"] for row in rows}
+
+    def set_nudged(self, user_id: str, at: datetime) -> None:
+        self.db.execute("INSERT OR REPLACE INTO nudged VALUES (?, ?)", (user_id, at.timestamp()))
+
+    def clear_nudged(self, user_ids: list[str]) -> None:
+        self.db.executemany("DELETE FROM nudged WHERE user_id = ?", [(u,) for u in user_ids])
+
+    def last_nudges(self) -> dict[str, datetime]:
+        rows = self.db.execute("SELECT user_id, at FROM nudged")
+        return {row["user_id"]: datetime.fromtimestamp(row["at"], IST) for row in rows}
 
     # Challenges
 

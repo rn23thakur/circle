@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/nudges/web_push.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
@@ -108,6 +109,9 @@ Future<void> showLocalNotification(
     event.room.id,
     event.eventId,
   ).toString();
+
+  // With Circle in the background, the push shows it (web/push_sw.js)
+  if (kIsWeb && WebPush.covers(client)) return;
 
   if (kIsWeb && AppSettings.webNotificationSound.value) _audioPlayer.play();
 

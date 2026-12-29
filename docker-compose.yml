@@ -8,6 +8,26 @@ services:
       - "127.0.0.1:8008:8008"
     volumes:
       - ./synapse-data:/data
+    networks:
+      - default
+      - push
+
+  # Sends Web Push for Synapse, so notifications arrive while Circle is closed.
+  # Its config comes from ./scripts/setup-synapse.sh
+  sygnal:
+    image: matrixdotorg/sygnal:v0.17.0
+    restart: unless-stopped
+    environment:
+      SYGNAL_CONF: /sygnal-data/sygnal.yaml
+    volumes:
+      - ./sygnal-data:/sygnal-data:ro
+    healthcheck:
+      # The image's own check needs curl, which it doesn't have
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+    networks:
+      push:
+        # Synapse is told to allow exactly this address
+        ipv4_address: 172.31.250.10
 
   fluffychat:
     build: ./fluffychat
@@ -21,6 +41,7 @@ services:
     environment:
       # The homeserver address the app is given, see nginx/app.conf
       HOMESERVER_PUBLIC_URL: http${PUBLIC_HOST:+s}://${PUBLIC_HOST:-localhost}:8008
+      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
 
   # Voice and video calls: the LiveKit media server, its token service, and a
   # stand-in for https://circle.local, which the token service asks who a user is.
@@ -65,7 +86,7 @@ services:
         aliases:
           - circle.local
 
-  # The bot: challenges and event reminders. Stops by itself if .env has no
+  # The bot: challenges, event reminders and nudges. Stops by itself if .env has no
   # SARVAM_API_KEY.
   circle-backend:
     build: ./circle-backend
@@ -76,8 +97,11 @@ services:
       HOMESERVER_URL: http://synapse:8008
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       CIRCLE_BOT_PASSWORD: ${CIRCLE_BOT_PASSWORD:-}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
     volumes:
       - circle_backend_data:/data
+      # When and whom to nudge, see docs/nudges.md. Restart after changing it
+      - ./circle-backend/nudges.json:/app/nudges.json:ro
 
   # Live captions in calls. Stops by itself without the Sarvam key.
   captions:
@@ -119,6 +143,12 @@ services:
     restart: "no"
     depends_on:
       - fluffychat
+
+networks:
+  push:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
 
 volumes:
   circle_backend_data:
