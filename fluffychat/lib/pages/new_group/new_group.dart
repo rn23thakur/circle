@@ -7,6 +7,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:fluffychat/circle/phone/phone_number_dialog.dart';
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/new_group/new_group_view.dart';
 import 'package:fluffychat/utils/file_selector.dart';
@@ -136,12 +138,18 @@ class NewGroupController extends State<NewGroup> {
     });
 
     try {
-      final result = await Matrix.of(
-        context,
-      ).client.searchUserDirectory(searchTerm);
+      final result = await searchPeople(
+        Matrix.of(context).client,
+        searchTerm,
+      );
       setState(() {
-        foundUsers = result.results;
+        foundUsers = result;
       });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(phoneNumberErrorText(context, e))),
+      );
     } finally {
       setState(() {
         isSearching = false;

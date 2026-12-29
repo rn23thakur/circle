@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection.dart';
@@ -79,6 +80,11 @@ class InvitationSelectionView extends StatelessWidget {
                 onChanged: controller.searchUserWithCoolDown,
               ),
             ),
+            if (controller.nobodyHasNumber)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(L10n.of(context).nobodyHasNumber),
+              ),
             StreamBuilder<Object>(
               stream: room.client.onRoomState.stream.where(
                 (update) => update.roomId == room.id,
@@ -96,6 +102,9 @@ class InvitationSelectionView extends StatelessWidget {
                         itemBuilder: (BuildContext context, int i) =>
                             _InviteContactListTile(
                               profile: controller.foundProfiles[i],
+                              isFromNumber: looksLikePhoneNumber(
+                                controller.currentSearchTerm,
+                              ),
                               membership:
                                   participants[controller
                                       .foundProfiles[i]
@@ -160,11 +169,15 @@ class _InviteContactListTile extends StatelessWidget {
   final Membership? membership;
   final void Function() onTap;
 
+  /// Whether they were found by phone number.
+  final bool isFromNumber;
+
   const _InviteContactListTile({
     required this.profile,
     this.user,
     required this.membership,
     required this.onTap,
+    this.isFromNumber = false,
   });
 
   @override
@@ -184,12 +197,12 @@ class _InviteContactListTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text(
-        profile.userId,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: theme.colorScheme.secondary),
-      ),
+      subtitle: isFromNumber
+          ? Text(
+              l10n.phoneNumberNotVerified,
+              style: TextStyle(color: theme.colorScheme.secondary),
+            )
+          : null,
       trailing: TextButton(
         onPressed: membership == null ? onTap : null,
         child: Text(

@@ -7,6 +7,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:matrix/matrix.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../widgets/matrix.dart';
@@ -38,15 +39,18 @@ abstract class FluffyShare {
     return;
   }
 
+  /// Where others can open Circle.
+  static String get appLink => Uri.base.origin;
+
   static Future<void> shareInviteLink(BuildContext context) async {
     final l10n = L10n.of(context);
     final client = Matrix.of(context).client;
     final ownProfile = await client.fetchOwnProfile();
     if (!context.mounted) return;
     await FluffyShare.share(
-      l10n.inviteText(
-        ownProfile.displayName ?? client.userID!,
-        'https://matrix.to/#/${client.userID}?client=im.fluffychat',
+      l10n.circleInviteText(
+        ownProfile.displayName ?? client.userID!.localpart,
+        appLink,
       ),
       context,
     );

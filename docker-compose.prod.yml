@@ -36,5 +36,8 @@ services:
   translate:
     image: ghcr.io/rn23thakur/circle-backend:${IMAGE_TAG:-latest}
 
+  phones:
+    image: ghcr.io/rn23thakur/circle-backend:${IMAGE_TAG:-latest}
+
 volumes:
   caddy_data:

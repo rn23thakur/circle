@@ -5,9 +5,9 @@
 
 import 'package:async/async.dart';
 import 'package:fluffychat/circle/languages/language_dialog.dart';
+import 'package:fluffychat/circle/phone/phone_number_dialog.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
-import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -150,18 +150,6 @@ class SettingsView extends StatelessWidget {
                         style: const TextStyle(fontSize: 18),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => FluffyShare.share(mxid, context),
-                      style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.secondary,
-                        iconColor: theme.colorScheme.secondary,
-                      ),
-                      child: Text(
-                        mxid,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
                     const SizedBox(height: 8),
                   ],
                 );
@@ -187,6 +175,7 @@ class SettingsView extends StatelessWidget {
                 );
               },
             ),
+            PhoneNumberTile(Matrix.of(context).client),
             ListTile(
               leading: const Icon(Icons.language_outlined),
               title: Text(L10n.of(context).language),

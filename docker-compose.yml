@@ -134,6 +134,18 @@ services:
       HOMESERVER_URL: http://synapse:8008
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
 
+  # Finds people by phone number
+  phones:
+    build: ./circle-backend
+    command: python phones.py
+    restart: unless-stopped
+    depends_on:
+      - synapse
+    environment:
+      HOMESERVER_URL: http://synapse:8008
+    volumes:
+      - phones_data:/data
+
   # A temporary public link to the app. Only runs with ./scripts/share.sh
   tunnel:
     image: cloudflare/cloudflared:latest
@@ -151,4 +163,5 @@ networks:
         - subnet: 172.31.250.0/24
 
 volumes:
+  phones_data:
   circle_backend_data:

@@ -5,6 +5,8 @@
 
 import 'dart:async';
 
+import 'package:fluffychat/circle/phone/phone_number_dialog.dart';
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/invitation_selection/invitation_selection_view.dart';
 import 'package:fluffychat/widgets/future_loading_dialog.dart';
@@ -12,8 +14,6 @@ import 'package:fluffychat/widgets/matrix.dart';
 import 'package:fluffychat/widgets/relationship_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
-
-import '../../utils/localized_exception_extension.dart';
 
 class InvitationSelection extends StatefulWidget {
   final String roomId;
@@ -29,6 +29,9 @@ class InvitationSelectionController extends State<InvitationSelection> {
   late String currentSearchTerm;
   bool loading = false;
   List<Profile> foundProfiles = [];
+
+  /// Whether the last search was for a phone number that nobody has.
+  bool nobodyHasNumber = false;
   Timer? coolDown;
 
   String? get roomId => widget.roomId;
@@ -88,27 +91,31 @@ class InvitationSelectionController extends State<InvitationSelection> {
   Future<void> searchUser(BuildContext context, String text) async {
     coolDown?.cancel();
     if (text.isEmpty) {
-      setState(() => foundProfiles = []);
+      setState(() {
+        foundProfiles = [];
+        nobodyHasNumber = false;
+      });
     }
     currentSearchTerm = text;
     if (currentSearchTerm.isEmpty) return;
     if (loading) return;
     setState(() => loading = true);
     final matrix = Matrix.of(context);
-    SearchUserDirectoryResponse response;
+    final List<Profile> response;
     try {
-      response = await matrix.client.searchUserDirectory(text, limit: 10);
+      response = await searchPeople(matrix.client, text, limit: 10);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text((e).toLocalizedString(context))));
+      ).showSnackBar(SnackBar(content: Text(phoneNumberErrorText(context, e))));
       return;
     } finally {
       setState(() => loading = false);
     }
     setState(() {
-      foundProfiles = List<Profile>.from(response.results);
+      foundProfiles = List<Profile>.from(response);
+      nobodyHasNumber = foundProfiles.isEmpty && looksLikePhoneNumber(text);
       if (text.isValidMatrixIdStrict() &&
           foundProfiles.indexWhere((profile) => text == profile.userId) == -1) {
         setState(

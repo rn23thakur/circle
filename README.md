@@ -80,6 +80,12 @@ It translates the texts of the app and the challenges, and writes the questions 
 
 People choose their language on the sign-in page, or later under **Language** in the profile menu. After that, messages from others show in that language, with a **View original** button. For this they are sent to Sarvam, except in encrypted chats, and are only kept in memory. The switch is in the same place.
 
+**Phone numbers:** the app asks everyone for theirs after signing in. Others can then find them with the complete number, and see their name and picture, never the number. Numbers are **not verified**, so anyone can enter a number that nobody else has added yet. To free a number for its owner:
+
+```bash
+docker compose exec phones python phones.py remove "98765 43210"
+```
+
 **Challenges:** add `SARVAM_API_KEY` to `.env`, then:
 
 ```bash
@@ -119,7 +125,7 @@ The link comes from a free [Cloudflare quick tunnel](https://developers.cloudfla
 | Logs | `docker compose logs -f <service>` |
 | Stop | `docker compose down` |
 
-Services: `fluffychat`, `synapse`, `circle-backend`, `captions`, `vault`, `translate`, `livekit`, `lk-jwt-service`.
+Services: `fluffychat`, `synapse`, `circle-backend`, `captions`, `vault`, `translate`, `phones`, `livekit`, `lk-jwt-service`.
 
 Challenge screens can be edited without a rebuild: see [challenges/README.md](challenges/README.md). If they show a 403 error, run `chmod -R a+rX challenges nginx`.
 

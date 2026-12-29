@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/new_private_chat/new_private_chat_view.dart';
 import 'package:fluffychat/pages/new_private_chat/qr_scanner_modal.dart';
@@ -14,7 +15,6 @@ import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/url_launcher.dart';
 import 'package:fluffychat/widgets/matrix.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matrix/matrix.dart';
 
@@ -69,10 +69,10 @@ class NewPrivateChatController extends State<NewPrivateChat> {
   }
 
   Future<List<Profile>> _searchUser(String searchTerm) async {
-    final result = await Matrix.of(
-      context,
-    ).client.searchUserDirectory(searchTerm);
-    final profiles = result.results;
+    final profiles = await searchPeople(
+      Matrix.of(context).client,
+      searchTerm,
+    );
 
     if (searchTerm.isValidMatrixIdStrict() &&
         searchTerm.sigil == '@' &&
@@ -104,18 +104,6 @@ class NewPrivateChatController extends State<NewPrivateChat> {
       builder: (_) => QrScannerModal(
         onScan: (link) => UrlLauncher(context, link).openMatrixToUrl(),
       ),
-    );
-  }
-
-  Future<void> copyUserId() async {
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-    final l10n = L10n.of(context);
-    await Clipboard.setData(
-      ClipboardData(text: Matrix.of(context).client.userID!),
-    );
-    if (!mounted) return;
-    scaffoldMessenger.showSnackBar(
-      SnackBar(content: Text(l10n.copiedToClipboard)),
     );
   }
 

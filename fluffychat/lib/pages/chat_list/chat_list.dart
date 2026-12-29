@@ -9,12 +9,13 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:cross_file/cross_file.dart';
+import 'package:fluffychat/circle/phone/phone_number_dialog.dart';
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/chat_list/chat_list_view.dart';
 import 'package:fluffychat/utils/error_reporter.dart';
-import 'package:fluffychat/utils/localized_exception_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/utils/position_from_build_context.dart';
@@ -221,15 +222,15 @@ class ChatListController extends State<ChatList>
           );
         }
       }
-      userSearchResult = await client.searchUserDirectory(
-        searchController.text,
-        limit: 20,
+      userSearchResult = SearchUserDirectoryResponse(
+        limited: false,
+        results: await searchPeople(client, searchController.text, limit: 20),
       );
     } catch (e, s) {
       Logs().w('Searching has crashed', e, s);
       if (!mounted) return;
       scaffoldMessenger.showSnackBar(
-        SnackBar(content: Text(e.toLocalizedString(context))),
+        SnackBar(content: Text(phoneNumberErrorText(context, e))),
       );
     }
     if (!isSearchMode) return;
@@ -801,6 +802,8 @@ class ChatListController extends State<ChatList>
     setState(() {
       waitForFirstSync = true;
     });
+
+    askForPhoneNumber(context, client);
 
     // Verifying devices only matters for encrypted chats, which Circle does not
     // create.

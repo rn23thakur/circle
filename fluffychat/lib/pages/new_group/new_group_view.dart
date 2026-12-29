@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/config/themes.dart';
@@ -26,6 +27,7 @@ class NewGroupView extends StatelessWidget {
 
     final avatar = controller.avatar;
     final filter = controller.searchController.text.trim().toLowerCase();
+    final isNumber = looksLikePhoneNumber(filter);
     final radioScaleFactor =
         {
           TargetPlatform.iOS,
@@ -140,7 +142,7 @@ class NewGroupView extends StatelessWidget {
                           borderSide: BorderSide.none,
                           borderRadius: BorderRadius.circular(99),
                         ),
-                        hintText: L10n.of(context).searchForUsers,
+                        hintText: L10n.of(context).searchPeople,
                         prefixIcon: Icon(Icons.search_outlined),
                         suffixIcon: controller.isSearching
                             ? CircularProgressIndicator.adaptive()
@@ -179,6 +181,13 @@ class NewGroupView extends StatelessWidget {
                       },
                     ),
                   ),
+                  if (isNumber &&
+                      !controller.isSearching &&
+                      controller.foundUsers.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(L10n.of(context).nobodyHasNumber),
+                    ),
                   ListView.builder(
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
@@ -186,7 +195,8 @@ class NewGroupView extends StatelessWidget {
                     itemBuilder: (context, i) {
                       final profile = controller.foundUsers[i];
                       final isSelected = controller.selectedUsers.contains(profile);
-                      if (!'${profile.displayName ?? ''}${profile.userId}'
+                      if (!isNumber &&
+                          !'${profile.displayName ?? ''}${profile.userId}'
                           .trim()
                           .toLowerCase()
                           .contains(filter)) {
@@ -214,11 +224,9 @@ class NewGroupView extends StatelessWidget {
                           maxLines: 1,
                           overflow: .ellipsis,
                         ),
-                        subtitle: Text(
-                          profile.userId,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                        ),
+                        subtitle: isNumber
+                            ? Text(L10n.of(context).phoneNumberNotVerified)
+                            : null,
                         value: isSelected,
                         onChanged:
                             controller.loading ||

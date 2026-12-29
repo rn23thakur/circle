@@ -95,13 +95,6 @@ class ChatDetailsView extends StatelessWidget {
                   icon: const Icon(Icons.qr_code_rounded),
                   onPressed: () =>
                       showQrCodeViewer(context, room.canonicalAlias),
-                )
-              else if (directChatMatrixID != null)
-                IconButton(
-                  tooltip: L10n.of(context).share,
-                  icon: const Icon(Icons.qr_code_rounded),
-                  onPressed: () =>
-                      showQrCodeViewer(context, directChatMatrixID),
                 ),
               if (controller.widget.embeddedCloseButton == null)
                 ChatSettingsPopupMenu(room, false),

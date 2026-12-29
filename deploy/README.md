@@ -4,7 +4,7 @@ Circle runs on one Intel/AMD EC2 server in `ap-south-1`, with Docker Compose.
 
 | Address | Goes to |
 |---|---|
-| `https://circle.aryanthakur.tech` | Web app, with `/captions`, `/vault/classify` and `/translate` |
+| `https://circle.aryanthakur.tech` | Web app, with `/captions`, `/vault/classify`, `/translate` and `/phone` |
 | `https://matrix.circle.aryanthakur.tech` | Synapse |
 | `https://rtc.circle.aryanthakur.tech` | Call token service |
 | `https://livekit.circle.aryanthakur.tech` | LiveKit |

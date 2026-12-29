@@ -7,6 +7,7 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:fluffychat/circle/languages/circle_language.dart';
+import 'package:fluffychat/circle/service_token.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:matrix/matrix.dart';
@@ -59,8 +60,6 @@ class MessageTranslator {
 
   /// No requests until then, because one has just failed.
   DateTime _pausedUntil = DateTime(0);
-
-  ({UserId user, String token, DateTime expires})? _token;
 
   /// The language messages are translated to. Null if the user doesn't want it
   /// or hasn't chosen a language yet.
@@ -134,35 +133,17 @@ class MessageTranslator {
         .post(
           Uri.base.resolve('/translate'),
           headers: {
-            'Authorization': 'Bearer ${await _getToken(client)}',
+            'Authorization': 'Bearer ${await getServiceToken(client)}',
             'Content-Type': 'application/json',
           },
           body: jsonEncode({'text': text, 'language': '$language-IN'}),
         )
         .timeout(const Duration(seconds: 60));
-    if (response.statusCode == 401) _token = null;
+    if (response.statusCode == 401) forgetServiceToken();
     if (response.statusCode != 200) {
       throw Exception('Status ${response.statusCode}');
     }
     final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
     return json['text'] as String?;
-  }
-
-  /// Proves who the user is, without giving access to their account.
-  Future<String> _getToken(Client client) async {
-    final user = client.userID!;
-    final old = _token;
-    if (old != null &&
-        old.user == user &&
-        old.expires.isAfter(DateTime.now())) {
-      return old.token;
-    }
-    final token = await client.requestOpenIdToken(user, {});
-    _token = (
-      user: user,
-      token: token.accessToken,
-      expires: DateTime.now().add(Duration(seconds: token.expiresIn ~/ 2)),
-    );
-    return token.accessToken;
   }
 }

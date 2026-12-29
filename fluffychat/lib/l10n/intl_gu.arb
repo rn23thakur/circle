@@ -990,5 +990,16 @@
   "circleNudgesDescription": "ક્યારેક એકબીજા સાથે વાત કરવાની ખાનગી યાદ. Circle બોટ તમારા ગ્રુપમાં જોડાય છે અને જુએ છે કે કોણ ક્યારે લખે છે.",
   "circlePush": "Circle બંધ હોય ત્યારે પણ નોટિફિકેશન",
   "circlePushDescription": "ટેબ બંધ હોય તો પણ સંદેશા આ બ્રાઉઝરમાં પહોંચશે.",
-  "circlePushUnavailable": "ચાલુ કરી શકાયું નહીં. તપાસો કે તમારું બ્રાઉઝર નોટિફિકેશનની મંજૂરી આપે છે."
+  "circlePushUnavailable": "ચાલુ કરી શકાયું નહીં. તપાસો કે તમારું બ્રાઉઝર નોટિફિકેશનની મંજૂરી આપે છે.",
+  "phoneNumber": "ફોન નંબર",
+  "addPhoneNumber": "તમારો ફોન નંબર ઉમેરો",
+  "phoneNumberDescription": "તેનાથી મિત્રો અને પરિવાર તમને Circle પર શોધી શકે છે. તે કોઈ જોઈ શકતું નથી.",
+  "notNow": "હમણાં નહીં",
+  "phoneNumberInvalid": "આ પૂરો ફોન નંબર નથી. ભારત બહારના નંબર + અને દેશના કોડથી શરૂ કરો.",
+  "phoneNumberTaken": "આ નંબર બીજું કોઈ વાપરે છે.",
+  "phoneNumberSlowDown": "ઘણી વાર પ્રયાસ થયો. કૃપા કરીને પછી ફરી પ્રયાસ કરો.",
+  "searchPeople": "નામ અથવા ફોન નંબર",
+  "phoneNumberNotVerified": "નંબર ચકાસાયેલ નથી",
+  "nobodyHasNumber": "Circle પર કોઈની પાસે આ નંબર નથી.",
+  "circleInviteText": "{name} એ તમને Circle પર આમંત્રણ આપ્યું છે. {link} ખોલો, સાઇન ઇન કરો અને તમારો ફોન નંબર ઉમેરો."
 }

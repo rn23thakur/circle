@@ -3115,5 +3115,17 @@
     "circleNudgesDescription": "Now and then, a private reminder to talk to each other. The Circle bot joins your groups and looks at who writes when.",
     "circlePush": "Notifications when Circle is closed",
     "circlePushDescription": "Messages reach this browser even with the tab closed.",
-    "circlePushUnavailable": "Couldn't turn them on. Check that your browser allows notifications."
+    "circlePushUnavailable": "Couldn't turn them on. Check that your browser allows notifications.",
+  "phoneNumber": "Phone number",
+  "addPhoneNumber": "Add your phone number",
+  "phoneNumberDescription": "Friends and family can find you on Circle with it. Nobody can see it.",
+  "notNow": "Not now",
+  "phoneNumberInvalid": "This isn't a complete phone number. For numbers outside India, start with + and the country code.",
+  "phoneNumberTaken": "Someone else already uses this number.",
+  "phoneNumberSlowDown": "Too many tries. Please try again later.",
+  "searchPeople": "Name or phone number",
+  "phoneNumberNotVerified": "Number not verified",
+  "nobodyHasNumber": "Nobody on Circle has this number.",
+  "circleInviteText": "{name} invited you to Circle. Open {link}, sign in and add your phone number.",
+  "@circleInviteText": {"placeholders": {"name": {"type": "String"}, "link": {"type": "String"}}}
 }

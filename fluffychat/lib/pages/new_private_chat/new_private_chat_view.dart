@@ -3,13 +3,15 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:fluffychat/circle/phone/phone_number_dialog.dart';
+import 'package:fluffychat/circle/phone/phone_numbers.dart';
 import 'package:fluffychat/circle/widgets/circle_motion.dart';
 import 'package:fluffychat/circle/widgets/desktop_columns.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/new_private_chat/new_private_chat.dart';
-import 'package:fluffychat/utils/localized_exception_extension.dart';
+import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/layouts/max_width_body.dart';
@@ -17,8 +19,6 @@ import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
-
-import '../../widgets/qr_code_viewer.dart';
 
 class NewPrivateChatView extends StatelessWidget {
   final NewPrivateChatController controller;
@@ -30,7 +30,7 @@ class NewPrivateChatView extends StatelessWidget {
     final theme = Theme.of(context);
 
     final searchResponse = controller.searchResponse;
-    final userId = Matrix.of(context).client.userID!;
+    final isNumber = looksLikePhoneNumber(controller.controller.text);
     return Scaffold(
       appBar: AppBar(
         scrolledUnderElevation: 0,
@@ -52,7 +52,7 @@ class NewPrivateChatView extends StatelessWidget {
                 controller: controller.controller,
                 onChanged: controller.searchUsers,
                 decoration: InputDecoration(
-                  hintText: L10n.of(context).searchForUsers,
+                  hintText: L10n.of(context).searchPeople,
                   filled: true,
                   fillColor: theme.colorScheme.secondaryContainer,
                   border: OutlineInputBorder(
@@ -101,30 +101,7 @@ class NewPrivateChatView extends StatelessWidget {
                 child: searchResponse == null
                     ? ListView(
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18.0,
-                            ),
-                            child: SelectableText.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: L10n.of(context).yourGlobalUserIdIs,
-                                  ),
-                                  TextSpan(
-                                    text: Matrix.of(context).client.userID,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              style: TextStyle(
-                                color: theme.colorScheme.onSurface,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
+                          PhoneNumberTile(Matrix.of(context).client),
                           const SizedBox(height: 8),
                           SideBySide(
                             left: Column(
@@ -185,25 +162,18 @@ class NewPrivateChatView extends StatelessWidget {
                                       ),
                                       color: Colors.transparent,
                                       clipBehavior: Clip.hardEdge,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(
-                                          AppConfig.borderRadius,
-                                        ),
-                                        onTap: () =>
-                                            showQrCodeViewer(context, userId),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(16.0),
-                                          child: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              maxWidth: 200,
-                                            ),
-                                            child: PrettyQrView.data(
-                                              data: 'https://matrix.to/#/$userId',
-                                              decoration: PrettyQrDecoration(
-                                                shape: PrettyQrSmoothSymbol(
-                                                  roundFactor: 1,
-                                                  color: theme.colorScheme.primary,
-                                                ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16.0),
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 200,
+                                          ),
+                                          child: PrettyQrView.data(
+                                            data: FluffyShare.appLink,
+                                            decoration: PrettyQrDecoration(
+                                              shape: PrettyQrSmoothSymbol(
+                                                roundFactor: 1,
+                                                color: theme.colorScheme.primary,
                                               ),
                                             ),
                                           ),
@@ -225,7 +195,7 @@ class NewPrivateChatView extends StatelessWidget {
                               mainAxisAlignment: .center,
                               children: [
                                 Text(
-                                  error.toLocalizedString(context),
+                                  phoneNumberErrorText(context, error),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: theme.colorScheme.error,
@@ -253,9 +223,13 @@ class NewPrivateChatView extends StatelessWidget {
                                 Padding(
                                   padding: const EdgeInsets.all(16.0),
                                   child: Text(
-                                    L10n.of(context).noUsersFoundWithQuery(
-                                      controller.controller.text,
-                                    ),
+                                    isNumber
+                                        ? L10n.of(context).nobodyHasNumber
+                                        : L10n.of(
+                                            context,
+                                          ).noUsersFoundWithQuery(
+                                            controller.controller.text,
+                                          ),
                                     style: TextStyle(
                                       color: theme.colorScheme.primary,
                                     ),
@@ -279,7 +253,13 @@ class NewPrivateChatView extends StatelessWidget {
                                   presenceUserId: contact.userId,
                                 ),
                                 title: Text(displayname),
-                                subtitle: Text(contact.userId),
+                                subtitle: isNumber
+                                    ? Text(
+                                        L10n.of(
+                                          context,
+                                        ).phoneNumberNotVerified,
+                                      )
+                                    : null,
                                 onTap: () => controller.openUserModal(contact),
                               );
                             },
