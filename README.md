@@ -1,42 +1,118 @@
 # Circle
 
-Family group chat on [Matrix](https://matrix.org): a branded [FluffyChat](https://github.com/krille-chan/fluffychat) web app (in `fluffychat/`) and a local [Synapse](https://github.com/element-hq/synapse) server, run with Docker.
+Family group chat on [Matrix](https://matrix.org): a branded [FluffyChat](https://github.com/krille-chan/fluffychat) web app (in `fluffychat/`) and a local [Synapse](https://github.com/element-hq/synapse) server, run with Docker. [Sarvam AI](https://www.sarvam.ai) does the translation, captions, document sorting and challenges.
 
-## What works
+**Live app:** https://circle.aryanthakur.tech/#/home
 
-- Direct and group chats, with voice notes
-- Voice and video calls ([LiveKit](https://livekit.io)), with live captions translated into 11 languages
-- Group and personal wishlists
-- A vault for documents, your own and one for each group, with a scanner and folders that fill themselves
-- Events such as birthdays and anniversaries, with reminders for the groups and people you choose
-- Nudges to keep in touch: private, opt-in reminders when someone drifts away, see [docs/nudges.md](docs/nudges.md)
-- Notifications with the tab closed (Web Push)
-- Challenges: Tongue Twister, Name It and Quick Quiz, with leaderboards and battles between groups
-- The app and the challenges in ten languages, and incoming messages translated into yours
+**Landing page:** https://circle.aryanthakur.tech/landing/
 
-**Limits:** web only. Other devices need HTTPS (see [Other devices](#other-devices)). New chats are not end-to-end encrypted, and there are no Spaces.
+[![The Circle landing page: family and friends start far apart, then Circle brings them together](docs/landing.gif)](https://circle.aryanthakur.tech/landing/)
 
-## Run it
+![The Sharma Parivaar group chat in Circle](docs/screenshots/chat.png)
 
-You need Docker Desktop and Git (on Windows, use WSL).
+- [Set up](#set-up)
+- [Features](docs/features.md), with screenshots
+- [Other devices](#other-devices), [Deploy](#deploy), [Let others try it](#let-others-try-it), [While developing](#while-developing)
+
+## Set up
+
+### 1. What you need
+
+- Docker Desktop and Git (on Windows, use WSL)
+- A [Sarvam AI](https://www.sarvam.ai) API key, for translation, captions, vault sorting, challenges, event reminders and nudges. Chat and calls work without it
+- Optional: an [Auth0](https://auth0.com) application (Regular Web Application), for sign-in with email or Google
+
+### 2. Configure
 
 ```bash
-cp .env.example .env          # fill in the Auth0 values, or leave them empty
-./scripts/setup-synapse.sh
-docker compose up -d --build  # the first build takes a while
+cp .env.example .env
+```
+
+In `.env`:
+
+| Setting | Value |
+|---|---|
+| `SARVAM_API_KEY` | Your Sarvam key |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | From Auth0, or leave all three empty. The issuer is `https://<your Auth0 domain>/` |
+
+With Auth0, add `http://localhost:8008/_synapse/client/oidc/callback` to the application's **Allowed Callback URLs**.
+
+Leave the other settings as they are. The scripts fill in the passwords, secrets and keys.
+
+### 3. Start
+
+```bash
+./scripts/setup-synapse.sh       # Synapse config, call secret, Web Push key
+docker compose up -d --build     # the first build takes a while
+./scripts/setup-bot.sh           # the Circle bot: challenges, reminders, nudges
+docker compose up -d             # gives the bot its new password
 ```
 
 Open http://localhost:5181.
 
-## Nudges and notifications
+### 4. Check that everything runs
 
-Both are off until turned on under Settings > Notifications. Run `./scripts/setup-synapse.sh`
-again once to make the Web Push key, then `docker compose up -d --build`.
+```bash
+docker compose ps
+```
 
-- Demo with a made-up family: `./scripts/demo.sh` makes four accounts and five weeks of
-  chat. Sign in as one, then `./scripts/demo.sh nudge`
-- Send what is due now: `docker compose exec circle-backend python nudge_now.py`
-- Check that notifications arrive: add `--test @you:circle.local`
+These eleven services should be up. If one is missing, the features next to it don't work; `docker compose up -d` starts it.
+
+| Service | What needs it |
+|---|---|
+| `fluffychat`, `synapse` | Everything |
+| `livekit`, `lk-jwt-service`, `circle-local` | Voice and video calls |
+| `sygnal` | Notifications while Circle is closed |
+| `circle-backend` | Challenges, event reminders, nudges |
+| `captions` | Live captions in calls |
+| `vault` | Automatic folders in the vault |
+| `translate` | Message translation |
+| `phones` | Finding people by phone number |
+
+`captions`, `vault`, `translate` and the bot in `circle-backend` need `SARVAM_API_KEY` and stop by themselves without it.
+
+### 5. Create users
+
+With Auth0, sign in with two different accounts, one in a normal window and one in a private window.
+
+Without Auth0, create each user:
+
+```bash
+docker compose exec synapse register_new_matrix_user -c /data/homeserver.yaml http://localhost:8008
+```
+
+Then choose **⋯ > Login with Matrix-ID** on the first screen and enter the **username only**, not the full `@name:circle.local`.
+
+### 6. Turn features on in the app
+
+| Feature | How |
+|---|---|
+| Challenges, nudges, event reminders | Invite `@circle-bot:circle.local` to your group |
+| Nudges | **Settings > Notifications > Nudges to keep in touch** |
+| Notifications with the tab closed | **Settings > Notifications > Notifications when Circle is closed** |
+| Language and message translation | On the sign-in page, or **Language** in the profile menu |
+
+### Optional: a demo family
+
+```bash
+./scripts/demo.sh          # four accounts, one group, five weeks of chat
+./scripts/demo.sh nudge    # sends the family's nudges now
+```
+
+The script prints the password. Sign in as `demo-meera`, `demo-dadi`, `demo-kabir` or `demo-ravi` through **⋯ > Login with Matrix-ID**. Running it again starts the family afresh. The screenshots in [Features](docs/features.md) use this family, with some extra sample data.
+
+The demo group has no call button. To try calls, open a direct chat between two of the family, or create a new group in the app.
+
+## Add or change texts
+
+The translations are files in the repo, so you don't need this to run Circle. After adding texts:
+
+```bash
+./scripts/make-languages.sh
+docker compose up -d --build
+```
+
+It translates the new texts of the app and the challenges, and writes the questions of Quick Quiz. It keeps what you corrected by hand. A text without a translation shows in English. Commit the results. The script needs Linux or WSL.
 
 ## Other devices
 
@@ -57,52 +133,6 @@ Open `https://<PUBLIC_HOST>:5181`.
 
 Pushes to `main` build the images and update the server: see [deploy/README.md](deploy/README.md).
 
-## Test it
-
-**Two users:** with Auth0, sign in as two different accounts, one in a normal window and one in a private window. Without Auth0, create each user with this command and sign in with the username only:
-
-```bash
-docker compose exec synapse register_new_matrix_user -c /data/homeserver.yaml http://localhost:8008
-```
-
-**Calls:** open a chat between the two users and press the phone button.
-
-**Captions:** with `SARVAM_API_KEY` in `.env`, press the CC button in a call. You read what others say; they don't need to do anything. While someone reads captions, the speakers' microphones are sent to Sarvam AI, and a note in the call says so.
-
-**Languages:** English, Hindi, Marathi, Bengali, Punjabi, Gujarati, Tamil, Telugu, Kannada and Malayalam. Prepare them once with `SARVAM_API_KEY` in `.env`, before building the app:
-
-```bash
-./scripts/make-languages.sh
-docker compose up -d --build
-```
-
-It translates the texts of the app and the challenges, and writes the questions of Quick Quiz. The results are ordinary files in the repo, so commit them. Run it again after adding texts: it only fills in what is missing, and keeps what you corrected by hand. A text without a translation shows in English.
-
-People choose their language on the sign-in page, or later under **Language** in the profile menu. After that, messages from others show in that language, with a **View original** button. For this they are sent to Sarvam, except in encrypted chats, and are only kept in memory. The switch is in the same place.
-
-**Phone numbers:** the app asks everyone for theirs after signing in. Others can then find them with the complete number, and see their name and picture, never the number. Numbers are **not verified**, so anyone can enter a number that nobody else has added yet. To free a number for its owner:
-
-```bash
-docker compose exec phones python phones.py remove "98765 43210"
-```
-
-**Challenges:** add `SARVAM_API_KEY` to `.env`, then:
-
-```bash
-./scripts/setup-bot.sh
-docker compose up -d --build circle-backend
-```
-
-Invite `@circle-bot:circle.local` to a group and open **Challenges** (trophy icon). Recordings made there are sent to Sarvam AI.
-
-**Vault:** add `SARVAM_API_KEY` to `.env` and open **Vault** (lock icon), or a group's details. **Add a document** scans with the camera, or takes a photo or PDF. With "Choose for me", the first pages are sent to Sarvam's Document API, which recognises the kind of document. That decides its folder and name. Your own vault also shows the documents of your groups.
-
-- Only you get to see the list of your own documents. A group's documents are for all its members.
-- Files are not end-to-end encrypted: whoever runs the server can read them. Removing a document takes it off the list, but the file stays on the server.
-- The folders and the kinds of documents are in `circle-backend/vault.py`.
-
-**Events:** the same bot sends the reminders, so it must be running. Open **Events** (calendar icon) and add one with today's date. The message goes out once, from 9 AM India time, and is written by Sarvam AI from the event's name, description and people. People who are added to an event have to accept before anyone else is told. Group events can only be set by group admins.
-
 ## Let others try it
 
 ```bash
@@ -113,7 +143,7 @@ Invite `@circle-bot:circle.local` to a group and open **Challenges** (trophy ico
 The link comes from a free [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/) and works while this computer is on. A new start gives a new link, but rebuilding the app doesn't.
 
 - **Sign-in:** with Auth0, add the callback URL that the script prints. New people join the group "Circle testers" by themselves. To join it yourself, search for `#circle-testers:circle.local`.
-- **Calls** need LiveKit Cloud, because the tunnel can't carry them. Create a free project, add its URL, key and secret to `.env` (see `.env.example`), and start sharing again. Without that there is no call button while you share.
+- **Calls** need LiveKit Cloud, because the tunnel can't carry them. Create a free project, add its URL, key and secret to `.env` (see `.env.example`), and start sharing again. Without that there is no call button while you share. `./scripts/check-calls.sh` finds out why calls fail.
 - Anyone with the link can sign up, and uses your Sarvam credits. Synapse's admin API isn't reachable through the link.
 
 ## While developing
@@ -124,8 +154,6 @@ The link comes from a free [Cloudflare quick tunnel](https://developers.cloudfla
 | Apply `.env` or setup changes, or update an older setup | `./scripts/setup-synapse.sh && docker compose up -d --build && docker compose restart synapse` |
 | Logs | `docker compose logs -f <service>` |
 | Stop | `docker compose down` |
-
-Services: `fluffychat`, `synapse`, `circle-backend`, `captions`, `vault`, `translate`, `phones`, `livekit`, `lk-jwt-service`.
 
 Challenge screens can be edited without a rebuild: see [challenges/README.md](challenges/README.md). If they show a 403 error, run `chmod -R a+rX challenges nginx`.
 
